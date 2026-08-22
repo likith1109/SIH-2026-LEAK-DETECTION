@@ -1,0 +1,7 @@
+﻿model/.venv311/
+model/__pycache__/
+model/*.pt
+simulation/.venv311/
+simulation/__pycache__/
+simulation/temp.inp
+simulation/test.inp
