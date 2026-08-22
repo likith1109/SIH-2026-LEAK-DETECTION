@@ -1,0 +1,171 @@
+[TITLE]
+
+[JUNCTIONS]
+;ID                      Elevation       Demand Pattern                 
+ J1                       196.8503937    39.625807854 diurnal                    ;
+ J2                      203.41207349    31.700646283 diurnal                    ;
+ J3                      213.25459318    47.550969424 diurnal                    ;
+ J4                      223.09711286    39.625807854 diurnal                    ;
+ J5                      229.65879265    31.700646283 diurnal                    ;
+ J6                      206.69291339    59.438711781 diurnal                    ;
+ J7                      213.25459318    47.550969424 diurnal                    ;
+ J8                      219.81627297    39.625807854 diurnal                    ;
+ J9                      226.37795276    31.700646283 diurnal                    ;
+ J10                     236.22047244    39.625807854 diurnal                    ;
+ J11                     229.65879265    47.550969424 diurnal                    ;
+ J12                     246.06299213    31.700646283 diurnal                    ;
+ J13                     223.09711286    39.625807854 diurnal                    ;
+ J14                     236.22047244    47.550969424 diurnal                    ;
+ J15                     255.90551181    31.700646283 diurnal                    ;
+
+[RESERVOIRS]
+;ID                                   Head                  Pattern
+ R1                       721.7847769                  diurnal   ;
+
+[TANKS]
+;ID                              Elevation           Init Level            Min Level            Max Level             Diameter           Min Volume Volume Curve         Overflow            
+ T1                      278.87139108    16.404199475               0     32.80839895     26.24671916               0                                             ;
+
+[PIPES]
+;ID                   Node1                Node2                              Length             Diameter            Roughness           Minor Loss               Status
+ P1                   R1                   J1                       984.2519685    13.779527559             110               0                 Open   ;
+ P2                   J1                   J2                        656.167979    11.811023622             110               0                 Open   ;
+ P3                   J2                   J3                        656.167979    11.811023622             110               0                 Open   ;
+ P4                   J3                   J4                        656.167979     9.842519685             120               0                 Open   ;
+ P5                   J4                   J5                        656.167979     9.842519685             120               0                 Open   ;
+ P6                   J1                   J6                      820.20997375     9.842519685             120               0                 Open   ;
+ P7                   J2                   J7                      820.20997375     9.842519685             120               0                 Open   ;
+ P8                   J3                   J8                      820.20997375     9.842519685             120               0                 Open   ;
+ P9                   J4                   J9                      820.20997375     9.842519685             120               0                 Open   ;
+ P10                  J2                   T1                       1312.335958    11.811023622             110               0                 Open   ;
+ P11                  J6                   J7                        656.167979     9.842519685             120               0                 Open   ;
+ P12                  J7                   J8                        656.167979     9.842519685             120               0                 Open   ;
+ P13                  J8                   J9                        656.167979     9.842519685             120               0                 Open   ;
+ P14                  J7                   J10                     820.20997375     9.842519685             120               0                 Open   ;
+ P15                  J10                  J11                      1312.335958     9.842519685             120               0                 Open   ;
+ P16                  J11                  J8                      820.20997375     9.842519685             120               0                 Open   ;
+ P17                  J11                  J12                     820.20997375     9.842519685             120               0                 Open   ;
+ P18                  J12                  J9                      820.20997375     9.842519685             120               0                 Open   ;
+ P19                  J10                  J13                     820.20997375     9.842519685             120               0                 Open   ;
+ P20                  J11                  J14                     820.20997375     9.842519685             120               0                 Open   ;
+ P21                  J12                  J15                     820.20997375     9.842519685             120               0                 Open   ;
+ P22                  J13                  J14                       656.167979     9.842519685             120               0                 Open   ;
+ P23                  J14                  J15                       656.167979     9.842519685             120               0                 Open   ;
+
+[PUMPS]
+;ID                   Node1                Node2                Properties          
+
+[VALVES]
+;ID                   Node1                Node2                            Diameter Type              Setting           Minor Loss
+
+[TAGS]
+;type      name       tag       
+
+[DEMANDS]
+;ID        Demand     Pattern   
+
+[STATUS]
+;ID        Setting   
+
+[PATTERNS]
+;ID        Multipliers
+
+diurnal 0.600000 0.500000 0.450000 0.400000 0.400000 0.500000
+diurnal 0.700000 1.000000 1.200000 1.100000 1.000000 0.900000
+diurnal 0.850000 0.800000 0.850000 0.900000 1.000000 1.150000
+diurnal 1.200000 1.100000 0.900000 0.750000 0.650000 0.600000
+
+[CURVES]
+;ID         X-Value      Y-Value     
+
+[CONTROLS]
+
+[RULES]
+
+[ENERGY]
+GLOBAL PRICE           0.0000
+
+[EMITTERS]
+;ID        Flow coefficient
+
+[QUALITY]
+
+[SOURCES]
+;Node      Type       Quality    Pattern   
+
+[REACTIONS]
+;Type           Pipe/Tank               Coefficient
+
+ ORDER BULK 1
+ ORDER TANK 1
+ ORDER WALL 1
+ GLOBAL BULK 0.0000    
+ GLOBAL WALL 0.0000    
+
+[MIXING]
+;Tank ID             Model Fraction
+
+[TIMES]
+DURATION             24:00:00
+HYDRAULIC TIMESTEP   00:05:00
+QUALITY TIMESTEP     00:06:00
+PATTERN TIMESTEP     01:00:00
+PATTERN START        00:00:00
+REPORT TIMESTEP      00:05:00
+REPORT START         00:00:00
+START CLOCKTIME      00:00:00 AM
+RULE TIMESTEP        00:06:00
+STATISTIC            NONE      
+
+[REPORT]
+
+[OPTIONS]
+UNITS                GPM                 
+HEADLOSS             H-W                 
+SPECIFIC GRAVITY     1
+VISCOSITY            1
+TRIALS               200
+ACCURACY             0.001
+CHECKFREQ            2
+MAXCHECK             10
+UNBALANCED           STOP                
+PATTERN              1                   
+DEMAND MULTIPLIER    1
+DEMAND MODEL         PDA
+MINIMUM PRESSURE     0.00
+REQUIRED PRESSURE    0.10
+PRESSURE EXPONENT    0.5
+EMITTER EXPONENT     0.5
+QUALITY              NONE                
+DIFFUSIVITY          1
+TOLERANCE            0.01
+
+[COORDINATES]
+;Node      X-Coord    Y-Coord   
+R1                  0.000000000          0.000000000
+T1                500.000000000        500.000000000
+J1                200.000000000        100.000000000
+J2                400.000000000        100.000000000
+J3                600.000000000        100.000000000
+J4                800.000000000        100.000000000
+J5               1000.000000000        100.000000000
+J6                200.000000000        300.000000000
+J7                400.000000000        300.000000000
+J8                600.000000000        300.000000000
+J9                800.000000000        300.000000000
+J10               300.000000000        500.000000000
+J11               700.000000000        500.000000000
+J12               900.000000000        500.000000000
+J13               400.000000000        700.000000000
+J14               600.000000000        700.000000000
+J15               800.000000000        700.000000000
+
+[VERTICES]
+;Link      X-Coord    Y-Coord   
+
+[LABELS]
+
+[BACKDROP]
+UNITS    NONE
+
+[END]
