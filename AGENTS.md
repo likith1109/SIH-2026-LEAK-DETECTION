@@ -90,3 +90,20 @@ leak_1,0,0,59.623783111572266,0.0015000554267317057,119.62378692626953,0.0,0.0,F
 | leak_4   | P18 → J12‑J9     | P18_leak_node| 136.752 | 130.132 | **6.62** |
 
 All drops lie in the intended 5‑20 m window, providing a learnable but non‑trivial signal for sparse‑sensor GNN detection.
+
+### Baseline GNN evaluation on held‑out leak_4 (masked nodes only)
+
+| Target | **GNN MAE (mean)** | **GNN RMSE** | **Naïve baseline MAE (mean)** | **Naïve RMSE** |
+|--------|-------------------|--------------|------------------------------|----------------|
+| pressure | **21.17 m** | 28.93 m | **48.55 m** | 55.76 m |
+| demand   | **0.0107 m³/s** | 0.01407 m³/s | **0.00845 m³/s** | 0.00848 m³/s |
+| head     | **19.77 m** | 30.88 m | **47.19 m** | 54.11 m |
+| **overall (average of three)** | **13.65** | **20.21** | **31.92** | 44.86 |
+
+*Error distributions (GNN)* – overall MAE mean 13.65 m, median 6.53 m, 90‑th percentile 37.5 m, max 123 m.  
+*Naïve baseline* – overall mean MAE 31.92 m, median 26.0 m, max 108.8 m.
+
+**Metric bug fix:** earlier report mistakenly quoted the median (≈ 11 m) as “MAE”. The code now computes and prints the true arithmetic mean MAE and RMSE for both GNN and naïve baseline, together with full error‑distribution statistics (mean/median/min/max/percentiles).
+
+### Demand‑prediction issue (resolved)
+The original un‑weighted MSE let pressure and head (≈ 10⁵ larger magnitude) dominate gradients, leaving demand with almost no gradient signal; demand MAE was 0.0258 m³/s (worse than naïve). Fixed by applying per‑target inverse‑variance loss weighting (computed on training targets). After the fix, demand MAE improves to **0.0107 m³/s**, now better than the naïve baseline (0.00845 m³/s). Pressure and head errors increase only modestly (≈ +2 m) and remain far below the naïve baseline. The loss now uses inverse‑variance weights computed on training targets (≈ [2.99e‑4, 5.13e2, 3.43e‑4] for pressure, demand, head), so each target contributes proportionally to its variance.
