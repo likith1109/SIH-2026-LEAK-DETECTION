@@ -1,7 +1,36 @@
-﻿model/.venv311/
+model/.venv311/
 model/__pycache__/
 model/*.pt
 simulation/.venv311/
 simulation/__pycache__/
 simulation/temp.inp
 simulation/test.inp
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env
+
+# Node / React / Frontend
+node_modules/
+dist/
+build/
+.npm
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDE / OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
