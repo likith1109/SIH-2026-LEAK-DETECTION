@@ -1,0 +1,107 @@
+[
+  {
+    "scenario_id": "leak_1",
+    "leak_localization": {
+      "primary_candidate": "J5",
+      "alternate_candidates": [
+        "J6",
+        "J2"
+      ],
+      "primary_anomaly_score_z": 1.484,
+      "method": "per-node z-score vs normal-scenario baseline, mean pressure+head residual",
+      "candidate_reliability_note": null
+    },
+    "valve_isolation": {
+      "status": "ok",
+      "auto_recommended": true,
+      "valves_to_close": [
+        "P5"
+      ],
+      "network_disruption_pct": 6.7,
+      "message": "Localized, low-disruption isolation plan (6.7% of network affected)."
+    },
+    "assumptions": [
+      "Valves assumed present at both ends of every pipe (no real valve placement data exists in the simulated dataset).",
+      "Localization uses only nodes with a normal-scenario baseline (the synthetic leak-injection node itself is excluded).",
+      "Isolation plans disrupting more than 25.0% of the network are NOT auto-recommended; manual verification is flagged instead."
+    ]
+  },
+  {
+    "scenario_id": "leak_2",
+    "leak_localization": {
+      "primary_candidate": "J2",
+      "alternate_candidates": [
+        "J6",
+        "J8"
+      ],
+      "primary_anomaly_score_z": 0.969,
+      "method": "per-node z-score vs normal-scenario baseline, mean pressure+head residual",
+      "candidate_reliability_note": "J2 is a node flagged as chronically hard-to-predict by this baseline model across multiple scenarios -- treat with extra caution."
+    },
+    "valve_isolation": {
+      "status": "high_disruption_flagged",
+      "auto_recommended": false,
+      "valves_to_close": [],
+      "network_disruption_pct": 100.0,
+      "message": "Isolating J2 would disrupt 100.0% of the network (threshold: 25.0%). NOT auto-recommending closure. Recommend manual verification before acting."
+    },
+    "assumptions": [
+      "Valves assumed present at both ends of every pipe (no real valve placement data exists in the simulated dataset).",
+      "Localization uses only nodes with a normal-scenario baseline (the synthetic leak-injection node itself is excluded).",
+      "Isolation plans disrupting more than 25.0% of the network are NOT auto-recommended; manual verification is flagged instead."
+    ]
+  },
+  {
+    "scenario_id": "leak_3",
+    "leak_localization": {
+      "primary_candidate": "J7",
+      "alternate_candidates": [
+        "J2",
+        "J1"
+      ],
+      "primary_anomaly_score_z": 1.998,
+      "method": "per-node z-score vs normal-scenario baseline, mean pressure+head residual",
+      "candidate_reliability_note": null
+    },
+    "valve_isolation": {
+      "status": "high_disruption_flagged",
+      "auto_recommended": false,
+      "valves_to_close": [],
+      "network_disruption_pct": 100.0,
+      "message": "Isolating J7 would disrupt 100.0% of the network (threshold: 25.0%). NOT auto-recommending closure. Recommend manual verification before acting."
+    },
+    "assumptions": [
+      "Valves assumed present at both ends of every pipe (no real valve placement data exists in the simulated dataset).",
+      "Localization uses only nodes with a normal-scenario baseline (the synthetic leak-injection node itself is excluded).",
+      "Isolation plans disrupting more than 25.0% of the network are NOT auto-recommended; manual verification is flagged instead."
+    ]
+  },
+  {
+    "scenario_id": "leak_4",
+    "leak_localization": {
+      "primary_candidate": "J6",
+      "alternate_candidates": [
+        "J2",
+        "J9"
+      ],
+      "primary_anomaly_score_z": 1.177,
+      "method": "per-node z-score vs normal-scenario baseline, mean pressure+head residual",
+      "candidate_reliability_note": "J6 is a node flagged as chronically hard-to-predict by this baseline model across multiple scenarios -- treat with extra caution."
+    },
+    "valve_isolation": {
+      "status": "ok",
+      "auto_recommended": true,
+      "valves_to_close": [
+        "P11",
+        "P6"
+      ],
+      "network_disruption_pct": 6.7,
+      "message": "Localized, low-disruption isolation plan (6.7% of network affected)."
+    },
+    "assumptions": [
+      "Valves assumed present at both ends of every pipe (no real valve placement data exists in the simulated dataset).",
+      "Localization uses only nodes with a normal-scenario baseline (the synthetic leak-injection node itself is excluded).",
+      "Isolation plans disrupting more than 25.0% of the network are NOT auto-recommended; manual verification is flagged instead."
+    ]
+  }
+]
