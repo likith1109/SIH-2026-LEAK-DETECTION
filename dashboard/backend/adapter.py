@@ -7,6 +7,8 @@ since upstream P3/P4 standalone modules are not yet in the repository.
 
 import os
 import glob
+import json
+import sys
 import pandas as pd
 import numpy as np
 
@@ -14,6 +16,19 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fil
 SIM_DATA_DIR = os.path.join(BASE_DIR, "simulation", "data")
 TRAIN_DIR = os.path.join(SIM_DATA_DIR, "train")
 TEST_DIR = os.path.join(SIM_DATA_DIR, "test")
+ANOMALY_ARTIFACT_PATH = os.path.join(BASE_DIR, "anomaly", "artifacts", "pipeline_output.json")
+
+# Ensure agent module is importable
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+
+try:
+    from agent.schema import LeakIncident
+    from agent.alert_formatter import AlertFormatter
+    from agent.rules import OperationalRuleEngine
+    AGENT_AVAILABLE = True
+except Exception:
+    AGENT_AVAILABLE = False
 
 # Base 17 nodes in canonical EPANET order:
 # R1, T1, J1..J15
@@ -277,10 +292,23 @@ def load_timeseries_frame(scenario_id: str, timestep: int):
         "links": link_data
     }
 
+def _load_p3_artifact_data():
+    """Helper to load P3 pipeline output JSON."""
+    if os.path.exists(ANOMALY_ARTIFACT_PATH):
+        try:
+            with open(ANOMALY_ARTIFACT_PATH, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, list):
+                    return {item.get("scenario_id"): item for item in data if isinstance(item, dict) and "scenario_id" in item}
+        except Exception:
+            return None
+    return None
+
 def get_anomaly_and_action_details(scenario_id: str, timestep: int = None):
     """
-    Returns anomaly details and isolation recommendations.
-    Clearly distinguishes actual simulation data vs P5 demo derivations.
+    Returns anomaly details, valve isolation recommendations, and operational alert preview.
+    Uses real P3 (GNN anomaly localization) and P4 (operational agent rules & alert formatter)
+    when available, and falls back to deterministic P5 demo derivations when missing or for normal scenarios.
     """
     meta = get_scenario_metadata(scenario_id)
     has_leak = bool(meta.get("leak_pipe_name"))
@@ -294,10 +322,92 @@ def get_anomaly_and_action_details(scenario_id: str, timestep: int = None):
     elif has_leak:
         is_active = True
 
-    # Derive connected junctions for isolation plan
+    # Ground-truth simulation values
     leak_pipe = meta.get("leak_pipe_name")
     leak_node = meta.get("leak_node_name")
+    leak_area = meta.get("leak_area_m2", 0.0) or 0.0
 
+    simulation_truth = {
+        "leak_pipe": leak_pipe,
+        "leak_node": leak_node,
+        "leak_area_m2": leak_area,
+        "leak_start_s": leak_start,
+        "leak_end_s": leak_end,
+        "active_window_str": f"{leak_start//3600:02d}:00 - {leak_end//3600:02d}:00" if has_leak else "N/A"
+    }
+
+    # =========================================================================
+    # 1. ATTEMPT REAL P3 + P4 INTEGRATION PATH
+    # =========================================================================
+    p3_scenarios = _load_p3_artifact_data()
+    if p3_scenarios and scenario_id in p3_scenarios and AGENT_AVAILABLE:
+        try:
+            raw_p3_item = p3_scenarios[scenario_id]
+            incident = LeakIncident.from_dict(raw_p3_item)
+            formatter = AlertFormatter(use_llm_if_available=False) # offline deterministic formatting
+            alert_res = formatter.generate_alert(incident)
+            eval_res = alert_res["evaluation"]
+
+            p3_loc = incident.leak_localization
+            p4_iso = incident.valve_isolation
+
+            return {
+                "scenario_id": scenario_id,
+                "has_leak": has_leak,
+                "is_leak_active": is_active,
+                "source": "P3_P4_PIPELINE",
+                "is_p3_p4_live": True,
+                "simulation_truth": simulation_truth,
+                "p3_localization": {
+                    "primary_candidate": p3_loc.primary_candidate,
+                    "alternate_candidates": p3_loc.alternate_candidates,
+                    "anomaly_score_z": p3_loc.primary_anomaly_score_z,
+                    "method": p3_loc.method,
+                    "reliability_note": p3_loc.candidate_reliability_note
+                },
+                "p4_isolation": {
+                    "status": p4_iso.status,
+                    "auto_recommended": eval_res["auto_recommended"],
+                    "valves_to_close": eval_res["valves_to_close"],
+                    "disruption_pct": eval_res["disruption_pct"],
+                    "message": p4_iso.message,
+                    "actions": eval_res["actions"],
+                    "cautions": eval_res["cautions"]
+                },
+                "p4_alert": {
+                    "alert_text": alert_res["alert_text"],
+                    "llm_briefing": alert_res.get("llm_briefing"),
+                    "llm_used": alert_res.get("llm_used", False),
+                    "severity": eval_res["severity"],
+                    "severity_code": eval_res["severity_code"]
+                },
+                # Backward-compatibility wrappers so older consumer keys continue resolving
+                "p5_demo_derived_anomaly": {
+                    "status": "ANOMALY_DETECTED" if is_active else ("SCHEDULED_LEAK_INACTIVE" if has_leak else "NORMAL"),
+                    "severity": eval_res["severity_code"],
+                    "severity_basis": f"P3 Z-Score = {p3_loc.primary_anomaly_score_z:.3f} on {p3_loc.primary_candidate}",
+                    "note": "Real P3 Anomaly & Localization Output."
+                },
+                "p5_demo_recommendation": {
+                    "label": "P4 Operational Recommendation",
+                    "target_pipe": eval_res["valves_to_close"][0] if eval_res["valves_to_close"] else None,
+                    "isolated_segment": f"Candidate Node: {p3_loc.primary_candidate}",
+                    "action_steps": eval_res["actions"],
+                    "note": f"P4 Isolation Plan (Disruption: {eval_res['disruption_pct']}%)"
+                },
+                "p5_demo_alert_preview": {
+                    "label": "P4 Live Alert Preview",
+                    "text": alert_res["alert_text"],
+                    "note": "Generated by P4 Alert Engine (Deterministic Standard)."
+                }
+            }
+        except Exception as err:
+            # On any parsing or formatting exception, cleanly fall through to fallback path
+            pass
+
+    # =========================================================================
+    # 2. FALLBACK PATH (P5 Demo-Derived logic for NORMAL or missing P3/P4)
+    # =========================================================================
     # Mapping of pipes to endpoints from simulation network topology
     pipe_endpoints = {
         "P1": ("R1", "J1"),
@@ -328,7 +438,6 @@ def get_anomaly_and_action_details(scenario_id: str, timestep: int = None):
     endpoints = pipe_endpoints.get(leak_pipe, ("Unknown_A", "Unknown_B")) if leak_pipe else None
 
     # Determine severity based on actual leak orifice area
-    leak_area = meta.get("leak_area_m2", 0.0)
     if leak_area >= 0.008:
         severity = "HIGH"
         severity_justification = f"Derived from simulated leak area {leak_area*10000:.1f} cm² (large rupture near trunk)"
@@ -370,14 +479,9 @@ def get_anomaly_and_action_details(scenario_id: str, timestep: int = None):
         "scenario_id": scenario_id,
         "has_leak": has_leak,
         "is_leak_active": is_active,
-        "simulation_truth": {
-            "leak_pipe": leak_pipe,
-            "leak_node": leak_node,
-            "leak_area_m2": leak_area,
-            "leak_start_s": leak_start,
-            "leak_end_s": leak_end,
-            "active_window_str": f"{leak_start//3600:02d}:00 - {leak_end//3600:02d}:00" if has_leak else "N/A"
-        },
+        "source": "P5_FALLBACK",
+        "is_p3_p4_live": False,
+        "simulation_truth": simulation_truth,
         "p5_demo_derived_anomaly": {
             "status": "ANOMALY_DETECTED" if is_active else ("SCHEDULED_LEAK_INACTIVE" if has_leak else "NORMAL"),
             "severity": severity,

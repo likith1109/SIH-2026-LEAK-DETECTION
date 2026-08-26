@@ -1,145 +1,204 @@
 # JAL TWIN — Rural Water Network Digital Twin Dashboard (P5 Track)
 
-Welcome to the **JAL TWIN** dashboard, the visualization and operational interface for the Rural Water Network Leak Localization Digital Twin hackathon project.
+Welcome to **JAL TWIN**, the operational visualization and digital twin interface for the Rural Water Network Leak Localization project.
 
 ---
 
 ## 1. What This Dashboard Is
 
-**JAL TWIN** is the P5 layer that brings together hydraulic network modeling and leak localization into an interactive digital twin interface.
+**JAL TWIN** is the P5 operator interface that integrates high-fidelity hydraulic simulation telemetry, Graph Neural Network (GNN) anomaly localization, and rule-based decision support into an interactive real-time digital twin.
 
-It visualizes:
-* **Rural Water Network Topology**: Physical layout of pipes, junctions, tanks, and reservoirs.
-* **Simulated Hydraulic Telemetry**: Dynamic pressure head ($m$) and flow rates across the 24-hour cycle.
-* **Leak Scenarios & Localization**: Precise pipe segments and intermediate leak nodes during injected leak events.
-* **Anomaly Status**: Clear operational status indicating when an anomaly is active.
-* **Physics-Derived Leak Flow & Water Loss**: Real-time volumetric loss rates ($m^3/s$ and $m^3/h$).
-* **Valve Isolation Recommendations**: Upstream and downstream boundary valves to isolate target pipes.
-* **Alert Preview**: Field operator alert summaries and dispatch protocols.
+It provides municipal water grid operators and field supervisors with:
+* **Interactive Network Digital Twin**: Topological layout of pipes, junctions, tanks, reservoirs, and sparse pressure sensors (~30% dominating sensor set).
+* **Hydraulic Telemetry & Physics**: Dynamic nodal pressure heads ($m$), link flow rates ($m^3/s$), and real-time volumetric water loss ($m^3/h$).
+* **Real P3 Anomaly Localization**: Inferred leak candidate junctions, alternates, Z-score anomaly scores, and model reliability notices.
+* **Real P4 Operational Decision Engine**: Safe valve isolation protocols, network disruption risk assessment, actionable field directives, and safety cautions.
+* **Incident Alert Preview**: Formatted operational field notifications with optional offline/online LLM operator briefing status.
+* **24-Hour Simulation Playback**: Comprehensive timeline scrubbing with playback speed controls and active leak window tracking.
 
 ---
 
-## 2. How to Run It
+## 2. Pipeline Architecture
+
+```
+P1: Simulation (EPANET / WNTR)
+    │  • Physical graph structure & coordinates
+    │  • Dynamic nodal telemetry (pressure, head, demand) & link flows
+    │  • Ground-truth leak injection metadata
+    ▼
+P3: Anomaly Localization (GNN & Residual Z-Score)
+    │  • Artifact: `anomaly/artifacts/pipeline_output.json`
+    │  • Primary & alternate candidate junction localization
+    │  • Anomaly score (Z), localization method, chronic reliability notes
+    ▼
+P4: Decision Support Agent (Rules Engine & Alert Formatter)
+    │  • Python Engine: `agent.schema`, `agent.rules`, `agent.alert_formatter`
+    │  • Disruption threshold safety checks (>25% holds automatic closure)
+    │  • Ordered field directives, cautions, and formatted alert previews
+    ▼
+P5: JAL TWIN Dashboard
+       • FastAPI backend (`dashboard/backend/adapter.py`)
+       • Offline React + Vite frontend (`dashboard/frontend/`)
+```
+
+> **Note on Architecture**: P5 does **not** duplicate or mock P3/P4 algorithms when upstream pipeline data is present. It consumes real P3 artifacts and directly evaluates P4 agent rules at runtime.
+
+---
+
+## 3. How to Run It
 
 ### Prerequisites
-* Python 3.10+ with packages: `fastapi`, `uvicorn`, `pandas`, `pyarrow`
-* Node.js 18+ & `npm`
+* **Python 3.10+** with dependencies: `fastapi`, `uvicorn`, `pandas`, `pyarrow`, `numpy`
+* **Node.js 18+** & `npm`
 
 ### Step 1: Start the FastAPI Backend
 ```bash
 cd dashboard/backend
 python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
-> **Note:** Preferably use the `--reload` flag during development so code changes are immediately picked up.
-
-* **API Documentation (Swagger UI)**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+* **Backend API URL**: [http://127.0.0.1:8000](http://127.0.0.1:8000)
+* **Interactive Swagger UI**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
 ### Step 2: Start the React + Vite Frontend
 ```bash
 cd dashboard/frontend
 npm run dev
 ```
-
 * **Interactive Dashboard UI**: [http://localhost:5173/](http://localhost:5173/)
 
 ---
 
-## 3. What Is on the Dashboard
+## 4. What Is on the Dashboard
 
-* **Header**: Product identity (**💧 JAL TWIN**) and Scenario Selector (`NORMAL`, `LEAK 1`..`LEAK 4`).
-* **System Status Card**: Indicates whether the network is in `✓ NORMAL HYDRAULICS` or `🚨 LEAK ACTIVE`.
-* **Avg Network Pressure Card**: Average hydraulic head ($m$) across all network junctions for the selected timestep.
-* **Total Network Outflow Card**: Aggregate network demand and outflow in $m^3/h$ and $m^3/s$.
-* **Selected Element Card**: Shows local pressure, demand, elevation, and type when clicking any node on the graph.
-* **Network Topology Digital Twin**: Interactive canvas showing Reservoirs ($R1$), Tanks ($T1$), Junctions ($J1..J15$), Sparse Sensors ($~30\%$ dominating set), Pipe Connections, and pulsating Active Leak Nodes.
-* **Timeline & Scrubber**: 24-hour simulation slider (00:00 to 24:00 at 300s / 5-min intervals) with Play/Pause, Reset, and Speed controls ($1\times, 2\times, 5\times, 10\times$). Visual red band highlights the active leak window.
-* **Leak Telemetry Details**: Target pipe, injected node, active window, orifice area, and real-time physical loss rates ($m^3/h$ and $m^3/s$).
-* **Anomaly Detection Status**: Displays the current anomaly status and severity basis (clearly flagged as P5 demo-derived).
-* **Valve Isolation Plan**: Step-by-step valve closure recommendations to isolate the damaged pipe segment (clearly flagged as P5 demo recommendation).
-* **Alert Preview**: Formatted incident alert preview showing severity, active window, and protocol (clearly flagged as deterministic demo preview).
+* **Header / Branding**: Product branding (**💧 JAL TWIN**) and Scenario Selector (`NORMAL`, `LEAK 1`..`LEAK 4`).
+* **System Status Card**: Indicates real-time network state (`✓ NORMAL HYDRAULICS` or `🚨 LEAK ACTIVE`).
+* **Average Network Pressure Card**: Mean hydraulic head ($m$) across all junctions for the selected timestep.
+* **Total Network Outflow Card**: Aggregate system demand and outflow in $m^3/h$ and $m^3/s$.
+* **Selected Element Card**: Displays inspected node pressure, demand, elevation, and sensor status on click.
+* **Network Topology Digital Twin**: Canvas displaying Reservoirs ($R1$), Tanks ($T1$), Junctions ($J1..J15$), Sparse Sensors ($~30\%$ dominating set), Pipe Links ($P1..P23$), and pulsating Injected Leak Nodes during active windows.
+* **Timeline & Scrubber**: 24-hour simulation slider ($00:00$ to $24:00$ at 300s intervals) with Play/Pause, Reset, and Speed controls ($1\times, 2\times, 5\times, 10\times$). A distinct band highlights the active leak window.
+* **Leak Telemetry Details (Ground Truth)**: Target pipe, physical injected leak node, active window, orifice area, and physics-derived water loss rates.
+* **P3 Anomaly Localization**: Real primary suspected junction, alternate candidates, anomaly Z-score, localization method, and model reliability warnings.
+  > **Important**: The *physically injected simulation leak node* (e.g. `P18_leak_node` on link `P18`) is ground-truth simulation geometry, whereas *P3 localization* (e.g. `J6`) represents the model's inferred candidate junction derived from sparse hydraulic telemetry residuals. They represent ground truth vs. model inference.
+* **P4 Valve Isolation Plan**: Automated safety recommendation status, valves to close, network disruption risk %, ordered operator action steps, and safety cautions.
+* **P4 Alert Preview**: Live formatted operational alert text with clear indication of deterministic standard formatting vs. live LLM briefing.
 
 ---
 
-## 4. Scenarios
+## 5. Scenarios
 
-The dashboard supports 5 pre-computed hydraulic scenarios from the P1 simulation data:
+The dashboard supports 5 hydraulic scenarios from the simulation dataset:
 
-| Scenario | Pipe | Leak Node | Leak Window | Split | Description |
+| Scenario | Pipe | Injected Leak Node | Leak Active Window | Split | Description |
 |:---|:---:|:---:|:---:|:---:|:---|
-| **NORMAL** | — | — | — | `train` | Baseline operation with zero leaks |
-| **LEAK 1** | `P5` | `P5_leak_node` | 06:00 – 18:00 (21600s – 64800s) | `train` | Small leak on mid-network branch `P5` |
-| **LEAK 2** | `P12` | `P12_leak_node`| 04:00 – 20:00 (14400s – 72000s) | `train` | Medium leak near tank `T1` on `P12` |
-| **LEAK 3** | `P2` | `P2_leak_node` | 02:00 – 22:00 (7200s – 79200s) | `train` | Large leak near reservoir `R1` on `P2` |
-| **LEAK 4** | `P18` | `P18_leak_node`| 08:00 – 16:00 (28800s – 57600s) | `test` | Small leak near dead-end loop on `P18` |
+| **NORMAL** | — | — | — | `train` | Baseline operation with zero leaks (no anomalies) |
+| **LEAK 1** | `P5` | `P5_leak_node` | 06:00 – 18:00 (21600s – 64800s) | `train` | Small leak on branch `P5` ($0.003\text{ m}^2$) |
+| **LEAK 2** | `P12` | `P12_leak_node`| 04:00 – 20:00 (14400s – 72000s) | `train` | Large rupture near tank on `P12` ($0.008\text{ m}^2$) |
+| **LEAK 3** | `P2` | `P2_leak_node` | 02:00 – 22:00 (7200s – 79200s) | `train` | Major rupture near reservoir on `P2` ($0.010\text{ m}^2$) |
+| **LEAK 4** | `P18` | `P18_leak_node`| 08:00 – 16:00 (28800s – 57600s) | `test` | Held-out test leak on loop link `P18` ($0.003\text{ m}^2$) |
 
 ---
 
-## 5. Important: What Is Real vs. Demo-Derived
+## 6. Data Provenance: Real Pipeline vs. Fallback
 
-### Real / Source-Derived:
-* **Network Topology & Geometry**: True coordinates $(X, Y)$, elevations, diameters, lengths, roughness coefficients, and connectivity from `simulation/data/`.
-* **Simulated Telemetry**: Pressures, heads, flows, velocities, and demands generated by the EPANET/WNTR hydraulic engine.
-* **Scenario Metadata**: Leak start/end timestamps and orifice areas ($A$).
-* **Physics-Derived Leak Flow & Water Loss**: Dynamically calculated using standard Torricelli orifice physics directly from the simulated leak-node pressure:
-  $$C = C_d \cdot A \cdot \sqrt{2g} \quad (C_d = 0.75, \ g = 9.81\text{ m/s}^2)$$
-  $$Q_{\text{leak}}(t) = C \cdot \sqrt{\max(0, P_{\text{leak}}(t))} \quad \text{for } t_{\text{start}} \le t < t_{\text{end}}$$
-  $$\text{Water Loss Rate } (\text{m}^3/\text{h}) = Q_{\text{leak}}(t) \times 3600$$
+| Component | Source / Engine | Provenance Type |
+|:---|:---|:---|
+| **Network Topology & Geometry** | `simulation/data/*` (Parquet/CSV) | Ground-truth simulation |
+| **Pressure, Head, Link Flows, Demand** | EPANET 2.2 / WNTR solver | Ground-truth simulation |
+| **Leak Metadata (Window, Pipe, Area)** | `scenario_metadata.csv` | Ground-truth simulation |
+| **Leak Flow & Water Loss Rate** | Torricelli physics formula ($Q = C_d A \sqrt{2gP}$) | Physics-derived calculation |
+| **Anomaly Candidate & Alternates** | `anomaly/artifacts/pipeline_output.json` | **Real P3 GNN Pipeline** |
+| **Anomaly Score (Z) & Reliability Note** | `anomaly/artifacts/pipeline_output.json` | **Real P3 GNN Pipeline** |
+| **Severity & Safety Evaluation** | `agent.rules.OperationalRuleEngine` | **Real P4 Agent Engine** |
+| **Valve Closures & Disruption %** | `agent.schema.LeakIncident` & `agent.rules` | **Real P4 Agent Engine** |
+| **Field Directives & Safety Cautions** | `agent.rules.OperationalRuleEngine` | **Real P4 Agent Engine** |
+| **Operational Alert Message** | `agent.alert_formatter.AlertFormatter` | **Real P4 Agent Engine** |
+| **Baseline `NORMAL` / Missing P3 Fallback** | `dashboard/backend/adapter.py` | P5 Deterministic Fallback |
 
-### Demo-Derived / Mock (Clearly Isolated in P5 Adapter):
-* **P5 Anomaly State**: Derived from scenario ground-truth windows and pressure characteristics because the upstream P3 GNN anomaly module is not yet integrated.
-* **P4 Valve Isolation Steps**: Derived from static network topology connectivity because the upstream P4 agentic decision support module is not yet integrated.
-* **Alert Preview**: Formatted deterministic text preview (not generated by an external LLM).
-* **Field Messaging**: Real SMS/WhatsApp/Twilio dispatch is **not** implemented in this 2-day MVP.
-
----
-
-## 6. Recommended Demo Flow
-
-Follow this 2-minute demonstration flow:
-
-1. **Start Services**: Run backend (`port 8000`) and frontend (`port 5173`).
-2. **Open Dashboard**: Navigate to [http://localhost:5173/](http://localhost:5173/).
-3. **Select Scenario**: Choose **`LEAK 4`** from the scenario dropdown.
-4. **Scrub Timeline to 10:00 (36000s)**:
-   * Point out **System Status**: `🚨 LEAK ACTIVE`.
-   * Point out the pulsing red **Leak Node** (`P18_leak_node`) on pipe `P18`.
-   * Point out **Leak Flow Rate**: `0.03152 m³/s` and **Est. Water Loss Rate**: `113.46 m³/h`.
-   * Point out the **Valve Isolation Plan**: `J12 <-> J9`.
-   * Point out the **Alert Preview** card.
-5. **Scrub Timeline to 16:00 (57600s)**:
-   * Show that the leak window closes on the half-open interval ($[08:00, 16:00)$).
-   * Status returns to `✓ NORMAL HYDRAULICS`, and water loss drops to `0.00 m³/h`.
-6. **Switch Scenarios**:
-   * Switch to **`LEAK 1`** $\rightarrow$ Observe leak moves to `P5` between `J4 <-> J5`.
-   * Switch to **`NORMAL`** $\rightarrow$ Observe clean baseline operation with zero leak anomalies across the entire 24-hour cycle.
+### Fallback Mode Explained
+If the P3 artifact file is absent or the selected scenario is not present in P3's output (such as `NORMAL`), P5 automatically and cleanly activates its built-in fallback branch:
+* Clearly badged in the UI as **`P5 DEMO DERIVED`**, **`P5 Demo Recommendation`**, and **`Demo Alert Preview`**.
+* Ensures the dashboard remains completely crash-resilient while preserving total transparency regarding data origin.
 
 ---
 
-## 7. Important Demo Values (Verified Benchmark)
+## 7. P3 / P4 Integration Details
+
+1. **P3 Artifact Consumption**:
+   * File path: `anomaly/artifacts/pipeline_output.json`
+   * Scenarios indexed: `leak_1`, `leak_2`, `leak_3`, `leak_4`.
+   * Matched directly by `scenario_id` at runtime.
+2. **P4 Runtime Invocation**:
+   * P4 does not require a static pre-rendered text artifact.
+   * `dashboard/backend/adapter.py` directly executes `LeakIncident.from_dict()`, `OperationalRuleEngine.evaluate_incident()`, and `AlertFormatter.generate_alert()`.
+   * Evaluates safety disruption thresholds (e.g. holding closure when disruption exceeds 25%, as observed in `LEAK 2` and `LEAK 3`).
+
+---
+
+## 8. Recommended Demo Flow (2-Minute Walkthrough)
+
+1. **Launch Services**: Start backend on port `8000` and frontend on port `5173`.
+2. **Open Application**: Navigate to [http://localhost:5173/](http://localhost:5173/).
+3. **Select Held-out Test Scenario (`LEAK 4`)**:
+   * Choose **`LEAK 4`** from the scenario dropdown.
+4. **Scrub to Active Leak Window ($t = \text{10:00}$ / 36,000s)**:
+   * **System Status**: Switches to `🚨 LEAK ACTIVE`.
+   * **Ground-Truth Physical Leak**: Pulsing red leak node `P18_leak_node` on pipe `P18`.
+   * **Physics Water Loss**: Leak Flow $\approx 0.03152\text{ m}^3/\text{s}$ ($113.46\text{ m}^3/\text{h}$).
+   * **P3 Localization Panel**: Displays real P3 candidate `J6` with Anomaly Score $Z = 1.177$ and candidate reliability notice.
+   * **P4 Valve Isolation Panel**: Shows auto-recommended isolation plan with valves `P11, P6` ($6.7\%$ network disruption).
+   * **P4 Alert Preview**: Shows full formatted field alert directive.
+5. **Scrub to Inactive Window ($t = \text{16:00}$ / 57,600s)**:
+   * Observe leak window close (half-open interval $[08:00, 16:00)$).
+   * System status returns to `✓ NORMAL HYDRAULICS`, with water loss dropping to $0.00\text{ m}^3/\text{h}$.
+6. **Inspect Safety-Gated Incident (`LEAK 2`)**:
+   * Switch to **`LEAK 2`**.
+   * Observe P4 decision engine flag: Auto-recommendation is **held (`NO (Manual Hold)`)** because isolating `J2` would disrupt $100\%$ of downstream network junctions.
+7. **Inspect Baseline Scenario (`NORMAL`)**:
+   * Switch to **`NORMAL`** $\rightarrow$ Clean baseline hydraulics with zero anomalies across the full 24 hours.
+
+---
+
+## 9. Important Verified Benchmarks
 
 For **`LEAK 4`** at **10:00 (timestep 36000s)**:
-* **Leak Pipe**: `P18`
-* **Leak Node**: `P18_leak_node` (Node 17)
-* **Leak Node Pressure**: $10.0\text{ m}$
-* **Leak Flow ($Q$)**: $\approx 0.03152\text{ m}^3/\text{s}$
-* **Estimated Water Loss**: $\approx 113.46\text{ m}^3/\text{h}$
-* **Active Window**: 08:00 to 16:00 ($28800\text{ s} \le t < 57600\text{ s}$)
-* **At 16:00 (57600s)**: Leak becomes inactive, flow and loss return to $0.00$.
+* **Target Pipe**: `P18`
+* **Injected Leak Node**: `P18_leak_node` (Node Index 17)
+* **Simulated Pressure at Leak Node**: $10.0\text{ m}$
+* **Physics-Derived Leak Flow ($Q$)**: $\approx 0.03152\text{ m}^3/\text{s}$
+* **Estimated Hourly Water Loss**: $\approx 113.46\text{ m}^3/\text{h}$
+* **Active Leak Interval**: $[28800\text{ s}, 57600\text{ s})$ ($08:00$ to $16:00$)
+* **At 16:00 ($t = 57600\text{ s}$)**: Leak becomes inactive; flow and water loss return to $0.00$.
 
 ---
 
-## 8. Troubleshooting
+## 10. Offline / Deployment Notes
 
-* **Frontend Shows Stale Telemetry After Backend Edits**:
-  1. Stop the backend process (`Ctrl+C`).
-  2. Restart with `--reload`:
-     ```bash
-     python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
-     ```
-  3. Refresh the browser page (`F5`).
+* **Zero External Font CDN Dependencies**: Google Fonts links have been completely removed from `index.html`.
+* **System UI Font Stacks**: The UI uses fast, native offline system typography (`-apple-system`, `BlinkMacSystemFont`, `Segoe UI`, `Roboto`, `ui-monospace`, `SFMono-Regular`, `Consolas`).
+* **Offline Operation**: Once `npm` and `pip` packages are installed locally, the dashboard runs entirely offline without requiring internet access.
 
 ---
 
-## 9. Scope & Technical Integrity
+## 11. Troubleshooting
 
-This dashboard is a **2-day hackathon MVP**. It combines genuine, high-fidelity hydraulic simulation data with cleanly isolated, explicitly labeled demo derivations for anomaly detection and decision support. It transparently reflects the state of upstream tracks without misrepresenting mock features as fully integrated production modules.
+* **Backend Changes Not Reflected**:
+  Ensure the backend is started with `--reload`:
+  ```bash
+  python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
+  ```
+* **Port Conflicts**:
+  If port 8000 or 5173 is occupied, specify alternative ports via `--port <PORT>` for uvicorn or `--port <PORT>` in Vite.
+* **Missing Upstream Artifact**:
+  If `anomaly/artifacts/pipeline_output.json` is missing, the backend will automatically use its internal P5 fallback without crashing.
+
+---
+
+## 12. Scope & Technical Integrity
+
+This dashboard is a **hackathon digital twin MVP**:
+* Genuinely integrates **P1 hydraulic simulation data**, **P3 GNN anomaly localization**, and **P4 agent decision logic**.
+* Transparently distinguishes ground-truth simulation physics from inferred ML candidate localization.
+* Clearly distinguishes live P3/P4 pipeline execution from deterministic fallback modes.
+* Does not simulate or claim unbuilt external services (e.g. real SMS/telephony gateways).
+
