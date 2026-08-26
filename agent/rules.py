@@ -1,8 +1,8 @@
 """
 P4 Agent Rules Engine
 
-Determines operational severity, risk status, and actionable operator steps
-from a structured LeakIncident.
+Determines operational severity, risk status, regional operator guidance,
+and actionable operator steps from a structured LeakIncident.
 """
 
 from typing import List, Dict, Any
@@ -14,7 +14,7 @@ class OperationalRuleEngine:
     def evaluate_incident(incident: LeakIncident) -> Dict[str, Any]:
         """
         Evaluates a LeakIncident and returns operational metadata, severity level,
-        and ordered action steps for field water operators.
+        regional operator notice, and ordered action steps for field water operators.
         """
         z_score = incident.leak_localization.primary_anomaly_score_z
         auto_recommended = incident.valve_isolation.auto_recommended
@@ -51,7 +51,19 @@ class OperationalRuleEngine:
                 actions.append(f"Cross-check secondary candidate nodes: {', '.join(alternates)}.")
             actions.append("Dispatch rapid-response sensor team prior to initiating major main shutdown.")
 
-        # 3. Compile Safety & Reliability Cautions
+        # 3. Regional Operator Alert Line (Formatted cleanly for Terminal Monospace display)
+        if auto_recommended and valves:
+            regional_alert = (
+                f"[HINDI REGIONAL OPERATOR ALERT / Kshetriya Chetwani]: Node {primary_node} par Jal Risav ki chetwani. "
+                f"Recommended Valve Closure: {', '.join(valves)}. Field team ko turant soochna dein."
+            )
+        else:
+            regional_alert = (
+                f"[HINDI REGIONAL OPERATOR ALERT / Kshetriya Chetwani]: Node {primary_node} par High Disruption Risk. "
+                f"Auto-isolation sthagit. Sthal par turant physical verification karein."
+            )
+
+        # 4. Compile Safety & Reliability Cautions
         cautions: List[str] = []
         if reliability_note:
             cautions.append(f"Model Reliability Notice: {reliability_note}")
@@ -65,10 +77,12 @@ class OperationalRuleEngine:
             "severity_code": severity_code,
             "actions": actions,
             "cautions": cautions,
+            "regional_alert": regional_alert,
             "auto_recommended": auto_recommended,
             "disruption_pct": disruption_pct,
             "valves_to_close": valves,
             "primary_candidate": primary_node,
             "alternate_candidates": alternates,
             "anomaly_score_z": z_score,
+            "shortlist_disclaimer": f"Top-3 candidate shortlist: Primary={primary_node}, Alternates={', '.join(alternates)}"
         }

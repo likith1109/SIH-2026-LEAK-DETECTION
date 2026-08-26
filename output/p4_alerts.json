@@ -1,0 +1,60 @@
+[
+  {
+    "scenario_id": "leak_1",
+    "primary_candidate": "J5",
+    "alternate_candidates": [
+      "J6",
+      "J2"
+    ],
+    "shortlist_disclaimer": "Top-3 candidate shortlist: Primary=J5, Alternates=J6, J2",
+    "severity": "MEDIUM",
+    "severity_code": "MEDIUM",
+    "auto_recommended": true,
+    "valves_to_close": [
+      "P5"
+    ],
+    "network_disruption_pct": 6.7,
+    "actions": [
+      "Close isolation valve(s): P5",
+      "Inspect primary candidate junction node J5 and connecting pipe segments.",
+      "Dispatch field repair crew to verify local physical pressure drops."
+    ],
+    "regional_alert": "[HINDI REGIONAL OPERATOR ALERT / Kshetriya Chetwani]: Node J5 par Jal Risav ki chetwani. Recommended Valve Closure: P5. Field team ko turant soochna dein.",
+    "cautions": [
+      "Estimated isolation network disruption: 6.7% of total junctions."
+    ],
+    "alert_text": "┌────────────────────────────────────────────────────────────────────────┐\n│                🚨 JALRAKSHAK WATER LEAK INCIDENT REPORT                 │\n└────────────────────────────────────────────────────────────────────────┘\n\n  INCIDENT OVERVIEW\n  ────────────────────────────────────────\n  • Scenario ID         : leak_1\n  • Primary Candidate   : J5\n  • Alternate Shortlist : J6, J2\n  • Anomaly Z-Score     : 1.484\n  • Severity Level      : MEDIUM\n  • Disruption Risk     : 6.7% of network\n  • Auto-Recommended    : YES\n  • Valves to Close     : P5\n\n  RECOMMENDED OPERATIONAL ACTIONS\n  ────────────────────────────────────────\n  1. Close isolation valve(s): P5\n  2. Inspect primary candidate junction node J5 and connecting pipe segments.\n  3. Dispatch field repair crew to verify local physical pressure drops.\n\n  REGIONAL OPERATOR NOTICE (Kshetriya Operator Soochna)\n  ──────────────────────────────────────────────────────\n  📢 [HINDI REGIONAL OPERATOR ALERT / Kshetriya Chetwani]: Node J5 par Jal Risav ki chetwani. Recommended Valve Closure: P5. Field team ko turant soochna dein.\n\n  SAFETY & RELIABILITY NOTICES\n  ────────────────────────────────────────\n  ℹ️  SHORTLIST DISCLAIMER: Node J5 is a top-3 candidate shortlist derived from GNN z-score residuals, NOT a physically confirmed pinpoint location.\n  ⚠️  Estimated isolation network disruption: 6.7% of total junctions.\n\n──────────────────────────────────────────────────────────────────────────",
+    "llm_used": false,
+    "llm_provider": "Offline Deterministic Template",
+    "llm_briefing": null
+  },
+  {
+    "scenario_id": "leak_2",
+    "primary_candidate": "J2",
+    "alternate_candidates": [
+      "J6",
+      "J8"
+    ],
+    "shortlist_disclaimer": "Top-3 candidate shortlist: Primary=J2, Alternates=J6, J8",
+    "severity": "CRITICAL - MANUAL VERIFICATION REQUIRED",
+    "severity_code": "CRITICAL",
+    "auto_recommended": false,
+    "valves_to_close": [],
+    "network_disruption_pct": 100.0,
+    "actions": [
+      "HOLD AUTOMATIC VALVE CLOSURE - Disruption safety threshold exceeded.",
+      "Perform immediate manual verification at primary node J2.",
+      "Cross-check secondary candidate nodes: J6, J8.",
+      "Dispatch rapid-response sensor team prior to initiating major main shutdown."
+    ],
+    "regional_alert": "[HINDI REGIONAL OPERATOR ALERT / Kshetriya Chetwani]: Node J2 par High Disruption Risk. Auto-isolation sthagit. Sthal par turant physical verification karein.",
+    "cautions": [
+      "Model Reliability Notice: J2 is a node flagged as chronically hard-to-predict by this baseline model across multiple scenarios -- treat with extra caution.",
+      "HIGH DISRUPTION RISK: Isolation cut-off would affect 100.0% of total network."
+    ],
+    "alert_text": "┌────────────────────────────────────────────────────────────────────────┐\n│                🚨 JALRAKSHAK WATER LEAK INCIDENT REPORT                 │\n└────────────────────────────────────────────────────────────────────────┘\n\n  INCIDENT OVERVIEW\n  ────────────────────────────────────────\n  • Scenario ID         : leak_2\n  • Primary Candidate   : J2\n  • Alternate Shortlist : J6, J8\n  • Anomaly Z-Score     : 0.969\n  • Severity Level      : CRITICAL - MANUAL VERIFICATION REQUIRED\n  • Disruption Risk     : 100.0% of network\n  • Auto-Recommended    : NO (MANUAL HOLD)\n  • Valves to Close     : NONE (Gated due to high disruption)\n\n  RECOMMENDED OPERATIONAL ACTIONS\n  ────────────────────────────────────────\n  1. HOLD AUTOMATIC VALVE CLOSURE - Disruption safety threshold exceeded.\n  2. Perform immediate manual verification at primary node J2.\n  3. Cross-check secondary candidate nodes: J6, J8.\n  4. Dispatch rapid-response sensor team prior to initiating major main shutdown.\n\n  REGIONAL OPERATOR NOTICE (Kshetriya Operator Soochna)\n  ──────────────────────────────────────────────────────\n  📢 [HINDI REGIONAL OPERATOR ALERT / Kshetriya Chetwani]: Node J2 par High Disruption Risk. Auto-isolation sthagit. Sthal par turant physical verification karein.\n\n  SAFETY & RELIABILITY NOTICES\n  ────────────────────────────────────────\n  ℹ️  SHORTLIST DISCLAIMER: Node J2 is a top-3 candidate shortlist derived from GNN z-score residuals, NOT a physically confirmed pinpoint location.\n  ⚠️  Model Reliability Notice: J2 is a node flagged as chronically hard-to-predict by this baseline model across multiple scenarios -- treat with extra caution.\n  ⚠️  HIGH DISRUPTION RISK: Isolation cut-off would affect 100.0% of total network.\n\n──────────────────────────────────────────────────────────────────────────",
+    "llm_used": false,
+    "llm_provider": "Offline Deterministic Template",
+    "llm_briefing": null
+  }
+]
