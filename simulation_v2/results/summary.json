@@ -1,0 +1,28 @@
+[
+  {
+    "method": "baseline",
+    "heldout_scenarios": 8,
+    "leak_scenarios": 6,
+    "normal_scenarios": 2,
+    "top1_hits": 2,
+    "top3_hits": 5,
+    "detected_leak_scenarios": 6,
+    "normal_scenarios_with_flags": 1,
+    "normal_flagged_frames": 4,
+    "normal_total_frames": 578,
+    "localization_denominator": 6
+  },
+  {
+    "method": "gnn",
+    "heldout_scenarios": 8,
+    "leak_scenarios": 6,
+    "normal_scenarios": 2,
+    "top1_hits": 2,
+    "top3_hits": 3,
+    "detected_leak_scenarios": 6,
+    "normal_scenarios_with_flags": 1,
+    "normal_flagged_frames": 4,
+    "normal_total_frames": 578,
+    "localization_denominator": 6
+  }
+]

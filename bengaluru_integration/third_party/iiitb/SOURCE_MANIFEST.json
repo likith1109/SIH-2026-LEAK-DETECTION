@@ -1,0 +1,32 @@
+{
+  "url": "https://github.com/mukund01001/Water-Management-System-IIITB",
+  "commit": "cbc4b650dd343a06b25460386be2633f65994720",
+  "files_sha256": {
+    "data/spike_alerts.csv": "8b277db5e0dc7a6f621a4542b5bfd862382226b614da253720ec567e494157b8",
+    "data/night_leak_alerts.csv": "b3e1538f1fbfcd49da8974bd4f941415b3ee516fae264ebdc24eeb57c8f08ddf",
+    "data/demand_forecast.csv": "04e7deb44d05c27eee51aa05f07c6c539286ccdb81affe9afa93dfe7bb86a613",
+    "data/combined_water_data.csv": "b4dbe9775b3b63ef89bb57174ed21c2600d0a34235f94808c1d3826aa06a335d",
+    "data/Water_History_BTTF_2025-05-16_07-01.csv": "11b598dfd316eb91ef75613cc581b79775cd3a8a35aa7ef82d29408e941b31f2",
+    "data/Water_History_A2MFF_2025-05-16_07-00.csv": "ee6b208c908e42f9b0e56a1b64f48600fe7c102aa99c7c2e9c9a329362586c60",
+    "data/Water_History_A1MD_2025-05-16_07-00.csv": "d9bc9af5b662caf7f5124a26b165521c032dcf4dc418f8d759ec04b661f9e4b0",
+    "data/Water_History_A1MD_2025-05-16_06-59.csv": "d9bc9af5b662caf7f5124a26b165521c032dcf4dc418f8d759ec04b661f9e4b0",
+    "data/Water_History_A1FF_2025-05-16_06-58.csv": "587cc76b1756ee8fd47913bf70aeba6837699475eb6154de38b2c66c7fe439ee",
+    "data/Water_History_A1FD_2025-05-16_07-00.csv": "f64714c398929d8b22c0613b178c18a4745a020b823e56d48a2e248b6dd121dc",
+    "data/Water_History_A1FD_2025-05-16_06-58.csv": "f64714c398929d8b22c0613b178c18a4745a020b823e56d48a2e248b6dd121dc",
+    "data/Packet-2025-06-09-23-33.csv": "0cc645bae23728a8b5d4d791cccb707c3c2d8df4234dabcced87792a5b595e1f",
+    "mapping/IIIT B - Installed Sensors Mapping.xlsx": "516dee85741fb175db8f1666ee3217b83648a73883b9c4e4e64613fb884eddf3",
+    "scripts/validate_merge.py": "f68f9fe88d432d92292d6e7af398fffb7ce7a4409d245a85683e2b17f2ef9714",
+    "scripts/try.py": "1f40b58d4a46612a2a519989726a95cd7f9ba8dc178ff9b7027f9eb797389c9d",
+    "scripts/packet_to_combined_water_data.py": "1feff8c8fe319ed8fc680bdd2e79ff4a28ba9bd154633af36ba22c22f55d475b",
+    "scripts/leak_detection.py": "36d103e509c206789cb713fbabbd4e58ccfc0d32fc42324d5df8e39df10bc52e",
+    "scripts/import_data.py": "a9484719c16243e0aceb1ec00676a33e36b3926f502e53020b5a38ccf4f63acb",
+    "scripts/generate_water_usage_plots.py": "4d3943c79ac6c4352224282098fe0154e351ae9c0aaa892efa80189a8ca8d12d",
+    "scripts/forecast_demand.py": "c62f410fce392714b7d0343374f6dcc70afbf3065bee3aa7a85ac997e6cb6b90",
+    "scripts/export_data.py": "a4c3e090735056509a0dda2b9ab433bdaf8d9b9569724e1b9aa4735e665157ff",
+    "scripts/Code to generate JSON.py": "2259aff6864d07572420ecc4fc6b1ea2ad3907bc3f5484f1991e17579f0e6d25",
+    "dashboard/water_dashboard.py": "67b06504be00e03aff93eafa11a20df97f7d43eb330b1d138aab2019b8882eea",
+    "requirements.txt": "3393d014fed5284bedc49ef231fbc6b7d8993ef85bb2821e61ff0b725e06424f",
+    "config.yaml": "29b1c16fc460593c48ccaf1a134bfd1cbc0fd58129ceb75863e9c9c075cbe46a",
+    "data/deployment_diagram.png": "a4a013108b73151409559c0fd9ef32d547db876b277e859c0f9eb9a501f5793f"
+  }
+}

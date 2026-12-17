@@ -15,9 +15,9 @@ export default function LeakAlertPanel({
   }
 
   const truth = anomalyData.simulation_truth;
-  const p5Anomaly = anomalyData.p5_demo_derived_anomaly;
-  const p5Rec = anomalyData.p5_demo_recommendation;
-  const p5Alert = anomalyData.p5_demo_alert_preview;
+  const p5Anomaly = anomalyData.anomaly || anomalyData.p5_demo_derived_anomaly || {};
+const p5Rec = anomalyData.recommendation || anomalyData.p5_demo_recommendation || {};
+const p5Alert = anomalyData.alert_preview || anomalyData.p5_demo_alert_preview || {};
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -156,7 +156,7 @@ export default function LeakAlertPanel({
             color: inLeakWindow ? '#fca5a5' : 'var(--text-secondary)'
           }}
         >
-          {p5Alert.text}
+          {p5Alert.llm_briefing || p5Alert.text}
         </pre>
         <div style={{ fontSize: '0.68rem', color: 'var(--color-warning)', background: 'rgba(245, 158, 11, 0.08)', padding: '4px 6px', borderRadius: '4px' }}>
           ℹ️ <em>{p5Alert.note}</em>

@@ -1,0 +1,14 @@
+{
+  "spec_hash": "5737c5fd6b44cfe337c806d59d5fd42d76dd42bb451745b3159252415636ec26",
+  "pipe": "P8",
+  "endpoints": [
+    "J3",
+    "J8"
+  ],
+  "start": 21600,
+  "end": 57600,
+  "validation": {
+    "outside_max_abs_m3s": 0.0,
+    "active_min_m3s": 0.09494586341997055
+  }
+}

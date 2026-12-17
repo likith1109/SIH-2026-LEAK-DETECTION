@@ -86,7 +86,7 @@ class TestP4AgentFlow(unittest.TestCase):
         incident_1 = LeakIncident.from_dict(self.mock_leak_1)
         alert_res = formatter.generate_alert(incident_1)
 
-        self.assertIn("🚨 JALRAKSHAK WATER LEAK ALERT", alert_res["alert_text"])
+        self.assertIn("[ALERT] JALRAKSHAK WATER LEAK ALERT", alert_res["alert_text"])
         self.assertIn("Primary Node (P3)   : J5", alert_res["alert_text"])
         self.assertIn("Valves to Close     : P5", alert_res["alert_text"])
         self.assertFalse(alert_res["llm_used"])

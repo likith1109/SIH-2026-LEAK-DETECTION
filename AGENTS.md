@@ -1,4 +1,4 @@
-# Project: Leak Localization Digital Twin — Internal Hackathon MVP
+# Project: JalRakshak: AI-Based Pipeline Monitoring and Leak Localisation — Internal Hackathon MVP
 
 ## Scope (2-day compressed)
 Baseline GNN + anomaly flagging + mock dashboard. No physics-informed loss.

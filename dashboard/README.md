@@ -1,12 +1,12 @@
-# JAL TWIN — Rural Water Network Digital Twin Dashboard (P5 Track)
+# JalRakshak: AI-Based Pipeline Monitoring and Leak Localisation
 
-Welcome to the **JAL TWIN** dashboard, the visualization and operational interface for the Rural Water Network Leak Localization Digital Twin hackathon project.
+Welcome to the **JalRakshak** dashboard, the visualization and operational interface for the JalRakshak pipeline monitoring and leak localisation project.
 
 ---
 
 ## 1. What This Dashboard Is
 
-**JAL TWIN** is the P5 layer that brings together hydraulic network modeling and leak localization into an interactive digital twin interface.
+**JalRakshak** provides hydraulic simulation playback and experimental leak-localisation visualisation in this synthetic demo. These generated readings are separate from the recorded IIIT Bangalore meter histories in the main dashboard.
 
 It visualizes:
 * **Rural Water Network Topology**: Physical layout of pipes, junctions, tanks, and reservoirs.
@@ -46,12 +46,12 @@ npm run dev
 
 ## 3. What Is on the Dashboard
 
-* **Header**: Product identity (**💧 JAL TWIN**) and Scenario Selector (`NORMAL`, `LEAK 1`..`LEAK 4`).
+* **Header**: Product identity (**💧 JalRakshak**) and Scenario Selector (`NORMAL`, `LEAK 1`..`LEAK 4`).
 * **System Status Card**: Indicates whether the network is in `✓ NORMAL HYDRAULICS` or `🚨 LEAK ACTIVE`.
 * **Avg Network Pressure Card**: Average hydraulic head ($m$) across all network junctions for the selected timestep.
 * **Total Network Outflow Card**: Aggregate network demand and outflow in $m^3/h$ and $m^3/s$.
 * **Selected Element Card**: Shows local pressure, demand, elevation, and type when clicking any node on the graph.
-* **Network Topology Digital Twin**: Interactive canvas showing Reservoirs ($R1$), Tanks ($T1$), Junctions ($J1..J15$), Sparse Sensors ($~30\%$ dominating set), Pipe Connections, and pulsating Active Leak Nodes.
+* **Simulated pipeline network**: Interactive canvas showing Reservoirs ($R1$), Tanks ($T1$), Junctions ($J1..J15$), Sparse Sensors ($~30\%$ dominating set), Pipe Connections, and pulsating Active Leak Nodes.
 * **Timeline & Scrubber**: 24-hour simulation slider (00:00 to 24:00 at 300s / 5-min intervals) with Play/Pause, Reset, and Speed controls ($1\times, 2\times, 5\times, 10\times$). Visual red band highlights the active leak window.
 * **Leak Telemetry Details**: Target pipe, injected node, active window, orifice area, and real-time physical loss rates ($m^3/h$ and $m^3/s$).
 * **Anomaly Detection Status**: Displays the current anomaly status and severity basis (clearly flagged as P5 demo-derived).

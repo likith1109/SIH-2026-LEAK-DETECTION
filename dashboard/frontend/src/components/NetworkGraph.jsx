@@ -43,7 +43,7 @@ export default function NetworkGraph({
     <div className="graph-container-card">
       <div className="card-header-bar">
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span>🌐 Network Topology Digital Twin</span>
+          <span>🌐 Simulated pipeline network</span>
           <span className="badge badge-truth">P1 Ground-Truth Geometry</span>
         </div>
         <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>

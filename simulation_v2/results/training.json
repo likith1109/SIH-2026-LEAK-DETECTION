@@ -1,0 +1,136 @@
+{
+  "seed": 20261216,
+  "architecture": "Existing model.model.Net: SAGEConv(10,64), ReLU, SAGEConv(64,1); new localization head, not original reconstruction weights.",
+  "objective": "Soft-target cross entropy over 15 base junctions, uniform on true pipe junction endpoints; targets only during supervised training/calibration.",
+  "best_epoch": 7,
+  "epochs_run": 25,
+  "train_graphs": 736,
+  "calibration_graphs": 112,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.6046884059906006,
+      "calibration_loss": 2.6070206505911693
+    },
+    {
+      "epoch": 2,
+      "train_loss": 2.4778952598571777,
+      "calibration_loss": 2.5007356916155135
+    },
+    {
+      "epoch": 3,
+      "train_loss": 2.4032075819761856,
+      "calibration_loss": 2.3961177553449358
+    },
+    {
+      "epoch": 4,
+      "train_loss": 2.3470032111458154,
+      "calibration_loss": 2.3241329874311174
+    },
+    {
+      "epoch": 5,
+      "train_loss": 2.302284292552782,
+      "calibration_loss": 2.3369219643729076
+    },
+    {
+      "epoch": 6,
+      "train_loss": 2.2603883846946387,
+      "calibration_loss": 2.322509765625
+    },
+    {
+      "epoch": 7,
+      "train_loss": 2.220342781232751,
+      "calibration_loss": 2.302359308515276
+    },
+    {
+      "epoch": 8,
+      "train_loss": 2.179024209146914,
+      "calibration_loss": 2.3159563882010326
+    },
+    {
+      "epoch": 9,
+      "train_loss": 2.1423745673635732,
+      "calibration_loss": 2.326620238167899
+    },
+    {
+      "epoch": 10,
+      "train_loss": 2.1037381731945537,
+      "calibration_loss": 2.323911258152553
+    },
+    {
+      "epoch": 11,
+      "train_loss": 2.0673642469489057,
+      "calibration_loss": 2.3448051725115096
+    },
+    {
+      "epoch": 12,
+      "train_loss": 2.023340194121651,
+      "calibration_loss": 2.3485834257943288
+    },
+    {
+      "epoch": 13,
+      "train_loss": 1.983589514442112,
+      "calibration_loss": 2.35697112764631
+    },
+    {
+      "epoch": 14,
+      "train_loss": 1.94652113188868,
+      "calibration_loss": 2.4136622292654857
+    },
+    {
+      "epoch": 15,
+      "train_loss": 1.9095672524493674,
+      "calibration_loss": 2.390817642211914
+    },
+    {
+      "epoch": 16,
+      "train_loss": 1.876945355664129,
+      "calibration_loss": 2.4147815704345703
+    },
+    {
+      "epoch": 17,
+      "train_loss": 1.8403629738351572,
+      "calibration_loss": 2.4502673149108887
+    },
+    {
+      "epoch": 18,
+      "train_loss": 1.8067549415256665,
+      "calibration_loss": 2.4779088156563893
+    },
+    {
+      "epoch": 19,
+      "train_loss": 1.7753334149070408,
+      "calibration_loss": 2.485704013279506
+    },
+    {
+      "epoch": 20,
+      "train_loss": 1.7521134666774585,
+      "calibration_loss": 2.516397544315883
+    },
+    {
+      "epoch": 21,
+      "train_loss": 1.721989341404127,
+      "calibration_loss": 2.4844405310494557
+    },
+    {
+      "epoch": 22,
+      "train_loss": 1.6958824914434683,
+      "calibration_loss": 2.4837023871285573
+    },
+    {
+      "epoch": 23,
+      "train_loss": 1.6729194133178047,
+      "calibration_loss": 2.49778836114066
+    },
+    {
+      "epoch": 24,
+      "train_loss": 1.6457538293755574,
+      "calibration_loss": 2.586965560913086
+    },
+    {
+      "epoch": 25,
+      "train_loss": 1.6237138665240745,
+      "calibration_loss": 2.515059130532401
+    }
+  ]
+}

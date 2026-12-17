@@ -1,0 +1,11 @@
+{
+  "seed": 20261216,
+  "feature_contract": "Only fixed graph and sensor_id/timestep/pressure_m input; hidden nodes have zero dynamic features and observed flag 0. No injected node in graph.",
+  "files": {
+    "simulation_v2/run_study.py": "000f2cabef3821b1e84425b77194033c9103373ae5c37a96b09da0799e312fd4",
+    "simulation_v2/sensor_inference.py": "79bf2a9ab5e816d82a1db2a9e78d014e6a190c61ff0b006b886cade740a33bd3",
+    "simulation_v2/study/manifest.json": "ec5425e0ecc930c93b2aafa7d08249b340b3a69835a0a42a2860ca4b1fad0ac0",
+    "simulation_v2/study/graph.json": "69b6ff8a557bf21ccb97a71d0e28ba258d8e84f36968241437d6b988fb090a91",
+    "model/model.py": "52f6df3e2121e8ed398e913ea9061d0b9cc51232981a2902ce9b426a4dad7e15"
+  }
+}

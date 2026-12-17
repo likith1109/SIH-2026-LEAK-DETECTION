@@ -1,0 +1,17 @@
+method,scenario_id,split,true_pipe,true_endpoints,top1,top3,top1_hit,top3_hit,detected_active,delay_minutes,flagged_frames,active_frames,flagged_active_frames,flagged_outside_frames,total_frames
+baseline,test_normal_0,test,,,,,False,False,False,,0,0,0,0,289
+baseline,test_normal_1,test,,,J12,J12|J9|J2,False,False,False,,4,0,0,4,289
+baseline,test_P7_0,test,P7,J2|J7,J9,J9|J7|J12,False,True,True,40.0,89,96,88,1,289
+baseline,test_P14_0,test,P14,J7|J10,J9,J9|J12|J7,False,True,True,0.0,121,120,120,1,289
+baseline,test_P18_0,test,P18,J12|J9,J9,J9|J12|J7,True,True,True,0.0,121,120,120,1,289
+baseline,test_P19_0,test,P19,J10|J13,J9,J9|J12|J7,False,False,True,0.0,95,96,93,2,289
+baseline,test_P21_0,test,P21,J12|J15,J12,J12|J9|J7,True,True,True,0.0,96,96,96,0,289
+baseline,test_P22_0,test,P22,J13|J14,J9,J9|J12|J14,False,True,True,0.0,96,96,96,0,289
+gnn,test_normal_0,test,,,,,False,False,False,,0,0,0,0,289
+gnn,test_normal_1,test,,,J1,J1|J2|J6,False,False,False,,4,0,0,4,289
+gnn,test_P7_0,test,P7,J2|J7,J2,J2|J1|J3,True,True,True,40.0,89,96,88,1,289
+gnn,test_P14_0,test,P14,J7|J10,J15,J15|J12|J14,False,False,True,0.0,121,120,120,1,289
+gnn,test_P18_0,test,P18,J12|J9,J2,J2|J1|J3,False,False,True,0.0,121,120,120,1,289
+gnn,test_P19_0,test,P19,J10|J13,J2,J2|J8|J3,False,False,True,0.0,95,96,93,2,289
+gnn,test_P21_0,test,P21,J12|J15,J15,J15|J12|J14,True,True,True,0.0,96,96,96,0,289
+gnn,test_P22_0,test,P22,J13|J14,J15,J15|J14|J12,False,True,True,0.0,96,96,96,0,289

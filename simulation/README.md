@@ -1,4 +1,4 @@
-# Simulation Track (P1) — Leak Localization Digital Twin
+# Simulation Track (P1) — JalRakshak: AI-Based Pipeline Monitoring and Leak Localisation
 
 ## Overview
 Generates synthetic hydraulic data for a rural water network with injected leak scenarios.

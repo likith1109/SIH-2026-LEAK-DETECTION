@@ -1,0 +1,14 @@
+{
+  "spec_hash": "bbce57626830824ac86b133ee3bfba66c9617a9c7afcd961ef6fd918defec411",
+  "pipe": "P14",
+  "endpoints": [
+    "J7",
+    "J10"
+  ],
+  "start": 21600,
+  "end": 57600,
+  "validation": {
+    "outside_max_abs_m3s": 0.0,
+    "active_min_m3s": 0.1247351510353591
+  }
+}

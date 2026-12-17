@@ -7,13 +7,39 @@ since upstream P3/P4 standalone modules are not yet in the repository.
 
 import os
 import glob
+import json
 import pandas as pd
 import numpy as np
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SIM_DATA_DIR = os.path.join(BASE_DIR, "simulation", "data")
 TRAIN_DIR = os.path.join(SIM_DATA_DIR, "train")
 TEST_DIR = os.path.join(SIM_DATA_DIR, "test")
+
+# Paths to real P3 and P4 outputs
+P3_ARTIFACT_PATH = os.path.join(BASE_DIR, "anomaly", "artifacts", "pipeline_output.json")
+P4_ALERT_DIR = os.path.join(BASE_DIR, "agent", "output")
+
+
+def _load_p3_data(scenario_id):
+    """Load P3 pipeline output for a scenario if available."""
+    if not os.path.exists(P3_ARTIFACT_PATH):
+        return None
+    with open(P3_ARTIFACT_PATH, "r") as f:
+        data = json.load(f)
+    for item in data:
+        if item.get("scenario_id") == scenario_id:
+            return item
+    return None
+
+
+def _load_p4_alert(scenario_id):
+    """Load P4 generated alert for a scenario if available."""
+    path = os.path.join(P4_ALERT_DIR, f"{scenario_id}_alert.json")
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return None
 
 # Base 17 nodes in canonical EPANET order:
 # R1, T1, J1..J15
@@ -280,7 +306,7 @@ def load_timeseries_frame(scenario_id: str, timestep: int):
 def get_anomaly_and_action_details(scenario_id: str, timestep: int = None):
     """
     Returns anomaly details and isolation recommendations.
-    Clearly distinguishes actual simulation data vs P5 demo derivations.
+    Uses real P3/P4 outputs when available, falls back to demo-derived logic.
     """
     meta = get_scenario_metadata(scenario_id)
     has_leak = bool(meta.get("leak_pipe_name"))
@@ -294,7 +320,7 @@ def get_anomaly_and_action_details(scenario_id: str, timestep: int = None):
     elif has_leak:
         is_active = True
 
-    # Derive connected junctions for isolation plan
+    # Derive connected junctions for isolation plan (fallback topology)
     leak_pipe = meta.get("leak_pipe_name")
     leak_node = meta.get("leak_node_name")
 
@@ -327,73 +353,171 @@ def get_anomaly_and_action_details(scenario_id: str, timestep: int = None):
 
     endpoints = pipe_endpoints.get(leak_pipe, ("Unknown_A", "Unknown_B")) if leak_pipe else None
 
-    # Determine severity based on actual leak orifice area
-    leak_area = meta.get("leak_area_m2", 0.0)
-    if leak_area >= 0.008:
-        severity = "HIGH"
-        severity_justification = f"Derived from simulated leak area {leak_area*10000:.1f} cm² (large rupture near trunk)"
-    elif leak_area >= 0.004:
-        severity = "MEDIUM"
-        severity_justification = f"Derived from simulated leak area {leak_area*10000:.1f} cm² (moderate rupture)"
-    elif leak_area > 0:
-        severity = "LOW"
-        severity_justification = f"Derived from simulated leak area {leak_area*10000:.1f} cm² (small branch orifice)"
-    else:
-        severity = "NORMAL"
-        severity_justification = "Baseline scenario - no anomaly"
+    # --- Try to load real P3 data ---
+    p3_data = _load_p3_data(scenario_id)
+    if p3_data:
+        # Use real P3 anomaly detection results
+        loc = p3_data.get("leak_localization", {})
+        iso = p3_data.get("valve_isolation", {})
+        anomaly_data_source = "p3_real"
 
-    # Isolation plan (P5 Demo Recommendation based on network graph topology)
-    isolation_steps = []
-    if has_leak and endpoints:
-        isolation_steps = [
-            f"Close upstream isolation valve near {endpoints[0]} on pipe {leak_pipe}",
-            f"Close downstream isolation boundary valve near {endpoints[1]}",
-            f"Monitor tank T1 and junction pressure stability across bypass branches",
-            f"Dispatch maintenance crew to pipe segment {leak_pipe} ({endpoints[0]} -> {endpoints[1]})"
-        ]
+        primary_candidate = loc.get("primary_candidate", "UNKNOWN")
+        alternate_candidates = loc.get("alternate_candidates", [])
+        primary_anomaly_score_z = loc.get("primary_anomaly_score_z", 0.0)
+        candidate_reliability_note = loc.get("candidate_reliability_note")
 
-    # Deterministic alert text (clearly marked as Demo Alert Preview)
-    if has_leak:
-        start_h = leak_start // 3600
-        end_h = leak_end // 3600
-        alert_preview = (
-            f"[DEMO ALERT PREVIEW]\n"
-            f"Event: Anomaly detected on pipe {leak_pipe} (Node {leak_node})\n"
-            f"Active Window: {start_h:02d}:00 to {end_h:02d}:00 (Timestep {leak_start}s-{leak_end}s)\n"
-            f"Orifice Size: {leak_area*10000:.1f} cm2 | Severity: {severity}\n"
-            f"Recommended Protocol: Isolate pipe {leak_pipe} between junctions {endpoints[0]} and {endpoints[1]}."
-        )
+        # Real valve isolation results
+        auto_recommended = iso.get("auto_recommended", False)
+        valves_to_close = iso.get("valves_to_close", [])
+        network_disruption_pct = iso.get("network_disruption_pct", 0.0)
+        isolation_message = iso.get("message", "")
+
+        # Build anomaly status from real data
+        if is_active:
+            status = "ANOMALY_DETECTED"
+        elif has_leak:
+            status = "SCHEDULED_LEAK_INACTIVE"
+        else:
+            status = "NORMAL"
+
+        # Severity from P3 (or fallback to area-based)
+        # We'll keep the area-based severity as a fallback, but P3 doesn't provide severity directly.
+        # Use the same area-based logic for consistency.
+        leak_area = meta.get("leak_area_m2", 0.0)
+        if leak_area >= 0.008:
+            severity = "HIGH"
+            severity_justification = f"Derived from simulated leak area {leak_area*10000:.1f} cm² (large rupture near trunk)"
+        elif leak_area >= 0.004:
+            severity = "MEDIUM"
+            severity_justification = f"Derived from simulated leak area {leak_area*10000:.1f} cm² (moderate rupture)"
+        elif leak_area > 0:
+            severity = "LOW"
+            severity_justification = f"Derived from simulated leak area {leak_area*10000:.1f} cm² (small branch orifice)"
+        else:
+            severity = "NORMAL"
+            severity_justification = "Baseline scenario - no anomaly"
+
+        # Isolation steps from real P4 valves_to_close
+        isolation_steps = []
+        if auto_recommended and valves_to_close:
+            isolation_steps = [
+                f"Close isolation valve(s): {', '.join(valves_to_close)}",
+                f"Inspect primary candidate junction node {primary_candidate} and connecting pipe segments.",
+                f"Dispatch field repair crew to verify local physical pressure drops."
+            ]
+        else:
+            isolation_steps = [
+                "HOLD AUTOMATIC VALVE CLOSURE - Disruption safety threshold exceeded.",
+                f"Perform immediate manual verification at primary node {primary_candidate}."
+            ]
+            if alternate_candidates:
+                isolation_steps.append(f"Cross-check secondary candidate nodes: {', '.join(alternate_candidates)}.")
+            isolation_steps.append("Dispatch rapid-response sensor team prior to initiating major main shutdown.")
+
     else:
-        alert_preview = "[DEMO ALERT PREVIEW] System operating within normal hydraulic tolerances. No anomalies detected."
+        # Fallback to demo-derived logic
+        anomaly_data_source = "p5_demo_derived"
+
+        # Determine severity based on actual leak orifice area
+        leak_area = meta.get("leak_area_m2", 0.0)
+        if leak_area >= 0.008:
+            severity = "HIGH"
+            severity_justification = f"Derived from simulated leak area {leak_area*10000:.1f} cm² (large rupture near trunk)"
+        elif leak_area >= 0.004:
+            severity = "MEDIUM"
+            severity_justification = f"Derived from simulated leak area {leak_area*10000:.1f} cm² (moderate rupture)"
+        elif leak_area > 0:
+            severity = "LOW"
+            severity_justification = f"Derived from simulated leak area {leak_area*10000:.1f} cm² (small branch orifice)"
+        else:
+            severity = "NORMAL"
+            severity_justification = "Baseline scenario - no anomaly"
+
+        # Isolation plan (P5 Demo Recommendation based on network graph topology)
+        isolation_steps = []
+        if has_leak and endpoints:
+            isolation_steps = [
+                f"Close upstream isolation valve near {endpoints[0]} on pipe {leak_pipe}",
+                f"Close downstream isolation boundary valve near {endpoints[1]}",
+                f"Monitor tank T1 and junction pressure stability across bypass branches",
+                f"Dispatch maintenance crew to pipe segment {leak_pipe} ({endpoints[0]} -> {endpoints[1]})"
+            ]
+
+        # For fallback, we don't have primary_candidate etc.
+        primary_candidate = "UNKNOWN"
+        alternate_candidates = []
+        primary_anomaly_score_z = 0.0
+        candidate_reliability_note = None
+        auto_recommended = False
+        valves_to_close = []
+        network_disruption_pct = 0.0
+        isolation_message = ""
+
+    # --- Try to load real P4 alert ---
+    p4_alert = _load_p4_alert(scenario_id)
+    if p4_alert:
+        # Use real P4 alert text
+        if p4_alert.get("llm_used"):
+            alert_text = p4_alert.get("llm_briefing") or p4_alert.get("deterministic_alert", "")
+        else:
+            alert_text = p4_alert.get("deterministic_alert", "")
+        alert_data_source = "p4_real"
+        alert_note = "Generated by P4 agent (LLM-enhanced)" if p4_alert.get("llm_used") else "Generated by P4 agent (deterministic)"
+    else:
+        # Fallback deterministic alert preview
+        if has_leak:
+            start_h = leak_start // 3600
+            end_h = leak_end // 3600
+            alert_text = (
+                f"[DEMO ALERT PREVIEW]\n"
+                f"Event: Anomaly detected on pipe {leak_pipe} (Node {leak_node})\n"
+                f"Active Window: {start_h:02d}:00 to {end_h:02d}:00 (Timestep {leak_start}s-{leak_end}s)\n"
+                f"Orifice Size: {leak_area*10000:.1f} cm2 | Severity: {severity}\n"
+                f"Recommended Protocol: Isolate pipe {leak_pipe} between junctions {endpoints[0]} and {endpoints[1]}."
+            )
+        else:
+            alert_text = "[DEMO ALERT PREVIEW] System operating within normal hydraulic tolerances. No anomalies detected."
+        alert_data_source = "p5_demo_derived"
+        alert_note = "Deterministic template preview from simulation metadata. Not generated by external LLM."
 
     return {
         "scenario_id": scenario_id,
         "has_leak": has_leak,
         "is_leak_active": is_active,
+        "anomaly_data_source": anomaly_data_source,
+        "alert_data_source": alert_data_source,
         "simulation_truth": {
             "leak_pipe": leak_pipe,
             "leak_node": leak_node,
-            "leak_area_m2": leak_area,
+            "leak_area_m2": meta.get("leak_area_m2", 0.0),
             "leak_start_s": leak_start,
             "leak_end_s": leak_end,
             "active_window_str": f"{leak_start//3600:02d}:00 - {leak_end//3600:02d}:00" if has_leak else "N/A"
         },
-        "p5_demo_derived_anomaly": {
+        "anomaly": {
             "status": "ANOMALY_DETECTED" if is_active else ("SCHEDULED_LEAK_INACTIVE" if has_leak else "NORMAL"),
             "severity": severity,
             "severity_basis": severity_justification,
-            "note": "P5-derived demo state based on ground-truth active window & pressure characteristics. Upstream P3 module not yet plugged in."
+            "primary_candidate": primary_candidate,
+            "alternate_candidates": alternate_candidates,
+            "primary_anomaly_score_z": primary_anomaly_score_z,
+            "candidate_reliability_note": candidate_reliability_note,
+            "note": "Real P3 anomaly detection output" if anomaly_data_source == "p3_real" else "P5-derived demo state based on ground-truth active window & pressure characteristics."
         },
-        "p5_demo_recommendation": {
-            "label": "P5 Demo Recommendation",
+        "recommendation": {
+            "label": "P4 Isolation Recommendation" if anomaly_data_source == "p3_real" else "P5 Demo Recommendation",
             "target_pipe": leak_pipe,
             "isolated_segment": f"{endpoints[0]} <-> {endpoints[1]}" if endpoints else None,
+            "auto_recommended": auto_recommended,
+            "valves_to_close": valves_to_close,
+            "network_disruption_pct": network_disruption_pct,
+            "isolation_message": isolation_message,
             "action_steps": isolation_steps,
-            "note": "Derived from static network graph connectivity. Upstream P4 decision support module not yet plugged in."
+            "note": "Real P4 valve isolation output" if anomaly_data_source == "p3_real" else "Derived from static network graph connectivity. Upstream P4 decision support module not yet plugged in."
         },
-        "p5_demo_alert_preview": {
-            "label": "Demo Alert Preview",
-            "text": alert_preview,
-            "note": "Deterministic template preview from simulation metadata. Not generated by external LLM."
+        "alert_preview": {
+            "label": "P4 Alert Preview" if alert_data_source == "p4_real" else "Demo Alert Preview",
+            "text": alert_text,
+            "note": alert_note
         }
     }

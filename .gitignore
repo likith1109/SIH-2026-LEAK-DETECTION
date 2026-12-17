@@ -34,3 +34,44 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Sharing safeguards: local secrets, environments, caches and transient outputs.
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+*service-account*.json
+.venv*/
+venv*/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.cache/
+*.tmp
+*.bak
+*.bin
+*.rpt
+**/temp.inp
+**/test.inp
+.~lock.*
+
+# Upstream campus inputs and all row-derived outputs stay local: rights unconfirmed.
+bengaluru_integration/third_party/iiitb/*
+!bengaluru_integration/third_party/iiitb/ATTRIBUTION.md
+!bengaluru_integration/third_party/iiitb/SOURCE_MANIFEST.json
+bengaluru_integration/data/
+bengaluru_integration/evidence/
+!bengaluru_integration/evidence/EVIDENCE_INDEX.md
+audit_evidence/
+PRESENTATION_EVIDENCE/
+preserved_recorded_demo/
+**/agent/output/
+
+# Models in this demo are tiny, project-generated and included intentionally.
+*.pt
+!model/best_model.pt
+!bengaluru_integration/fallback/model/best_model.pt
+!simulation_v2/results/gnn_localizer.pt

@@ -1,0 +1,19 @@
+{
+  "purpose": "Current hashes for explicitly authorised display-wording changes on 17 December 2026. Original historical manifest is preserved. All other source/data/checkpoint hashes still use that manifest.",
+  "files_sha256": {
+    "dashboard/README.md": "105e0822e60a4862535a462a593b3c0071ff1b900a0cf47f3db8a309dae6938f",
+    "bengaluru_integration/fallback/dashboard/README.md": "105e0822e60a4862535a462a593b3c0071ff1b900a0cf47f3db8a309dae6938f",
+    "dashboard/backend/main.py": "d7907263974a2aca10855ab233e4cd4f9045e8cdcfd0e7d756c19d67cba2ec09",
+    "bengaluru_integration/fallback/dashboard/backend/main.py": "d7907263974a2aca10855ab233e4cd4f9045e8cdcfd0e7d756c19d67cba2ec09",
+    "dashboard/frontend/index.html": "3270c985e463132523388c6c11649fb9fb52f69c8dd833535f36247fe88c44ce",
+    "bengaluru_integration/fallback/dashboard/frontend/index.html": "3270c985e463132523388c6c11649fb9fb52f69c8dd833535f36247fe88c44ce",
+    "dashboard/frontend/src/App.jsx": "175a36548592b37bde0ee2898399bbc9fc8d83a1f5b6fa4be5e933c3bec36de4",
+    "bengaluru_integration/fallback/dashboard/frontend/src/App.jsx": "175a36548592b37bde0ee2898399bbc9fc8d83a1f5b6fa4be5e933c3bec36de4",
+    "dashboard/frontend/src/components/NetworkGraph.jsx": "021e76db5ad4719e6a05d620fd90abd931e3fe7fbc39d2d835e03940f9be8adc",
+    "bengaluru_integration/fallback/dashboard/frontend/src/components/NetworkGraph.jsx": "021e76db5ad4719e6a05d620fd90abd931e3fe7fbc39d2d835e03940f9be8adc",
+    "agent/alert_formatter.py": "fe82e4fb2026f9110c3a4fabb33fad6701d43c51bb7dc905c8c21538023711ac",
+    "bengaluru_integration/fallback/agent/alert_formatter.py": "fe82e4fb2026f9110c3a4fabb33fad6701d43c51bb7dc905c8c21538023711ac",
+    "simulation/README.md": "514f26fcd52729020b7cecda48465c28a0c0d689ab37e9b8100aca661b4ccf2a",
+    "bengaluru_integration/fallback/simulation/README.md": "514f26fcd52729020b7cecda48465c28a0c0d689ab37e9b8100aca661b4ccf2a"
+  }
+}

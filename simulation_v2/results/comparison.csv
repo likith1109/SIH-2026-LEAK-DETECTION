@@ -1,0 +1,3 @@
+method,heldout_scenarios,leak_scenarios,normal_scenarios,top1_hits,top3_hits,detected_leak_scenarios,normal_scenarios_with_flags,normal_flagged_frames,normal_total_frames,localization_denominator
+baseline,8,6,2,2,5,6,1,4,578,6
+gnn,8,6,2,2,3,6,1,4,578,6

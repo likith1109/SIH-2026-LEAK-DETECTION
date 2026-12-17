@@ -1,0 +1,35 @@
+[
+  {
+    "scenario": "normal",
+    "max_junction_continuity_error_m3s": 6.375108774214766e-17,
+    "minimum_pressure_m": 0.0
+  },
+  {
+    "scenario": "leak_1",
+    "max_junction_continuity_error_m3s": 2.992397996059992e-17,
+    "minimum_pressure_m": 0.0,
+    "pre_start_max_pressure_difference_m": 7.978725591328839e-08,
+    "active_mean_pressure_drop_all_base_nodes_m": 4.459756267946926
+  },
+  {
+    "scenario": "leak_2",
+    "max_junction_continuity_error_m3s": 5.551115123125783e-17,
+    "minimum_pressure_m": 0.0,
+    "pre_start_max_pressure_difference_m": 5.088861456670202e-07,
+    "active_mean_pressure_drop_all_base_nodes_m": 11.184152969786643
+  },
+  {
+    "scenario": "leak_3",
+    "max_junction_continuity_error_m3s": 6.028164079019405e-17,
+    "minimum_pressure_m": -0.00014342382394261222,
+    "pre_start_max_pressure_difference_m": 4.317426487432385e-06,
+    "active_mean_pressure_drop_all_base_nodes_m": 14.748371277602805
+  },
+  {
+    "scenario": "leak_4",
+    "max_junction_continuity_error_m3s": 6.440160904563896e-17,
+    "minimum_pressure_m": 0.0,
+    "pre_start_max_pressure_difference_m": 2.0627409469398117e-07,
+    "active_mean_pressure_drop_all_base_nodes_m": 4.331877445380943
+  }
+]

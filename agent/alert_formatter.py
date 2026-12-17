@@ -23,12 +23,15 @@ class AlertFormatter:
         """
         lines = []
         lines.append("=" * 60)
-        lines.append("🚨 JALRAKSHAK WATER LEAK ALERT")
+        lines.append("[ALERT] JALRAKSHAK WATER LEAK ALERT")
         lines.append("=" * 60)
         lines.append(f"Scenario ID         : {incident.scenario_id}")
         lines.append(f"Primary Node (P3)   : {eval_results['primary_candidate']}")
         if eval_results['alternate_candidates']:
             lines.append(f"Alternate Candidates: {', '.join(eval_results['alternate_candidates'])}")
+            lines.append("[WARNING] Location is a TOP-3 SHORTLIST, not a confirmed single point - "
+                         "primary node accuracy is historically low (~1/4), "
+                         "verify all candidates before acting.")
         lines.append(f"Anomaly Score (Z)   : {eval_results['anomaly_score_z']:.3f}")
         lines.append(f"Severity Level      : {eval_results['severity']}")
         lines.append(f"Disruption Risk     : {eval_results['disruption_pct']}% of network")
@@ -46,20 +49,21 @@ class AlertFormatter:
         if eval_results['cautions']:
             lines.append("\nSAFETY & RELIABILITY NOTICES:")
             for caution in eval_results['cautions']:
-                lines.append(f"  ⚠️  {caution}")
+                lines.append(f"  [WARNING]  {caution}")
 
         lines.append("=" * 60)
         return "\n".join(lines)
 
     def format_llm_briefing(self, incident: LeakIncident, eval_results: Dict[str, Any]) -> Optional[str]:
         """
-        Attempts to call an LLM (OpenAI or Gemini) to generate an operator briefing.
-        If API keys are missing or offline, returns None to trigger deterministic fallback.
+        Attempts to call NVIDIA NIM model to generate an operator briefing.
+        If NIM_API_KEY is missing, prints warning and returns None.
+        If API call fails, prints exception and returns None.
         """
-        openai_key = os.environ.get("OPENAI_API_KEY")
-        gemini_key = os.environ.get("GEMINI_API_KEY")
+        nim_key = os.environ.get("NIM_API_KEY")
 
-        if not (openai_key or gemini_key):
+        if not nim_key:
+            print("[WARNING] NIM_API_KEY not set — using deterministic alert only")
             return None
 
         prompt_context = {
@@ -76,7 +80,7 @@ class AlertFormatter:
 
         system_instruction = (
             "You are JalRakshak AI, an intelligent assistant for municipal water grid operators. "
-            "Your job is to translate technical digital twin anomaly reports into clear, empathetic, "
+            "Your job is to translate technical pipeline-monitoring anomaly reports into clear, empathetic, "
             "and professional operational briefings for field supervisors. "
             "STRICT SAFETY RULE: Do NOT change valve names, node names, severity levels, or network disruption numbers. "
             "All physical facts in the input data MUST remain exact and unchanged."
@@ -91,51 +95,106 @@ Format your response clearly with:
 3. Risk & Community Impact Note"""
 
         try:
-            if openai_key:
+            import urllib.request
+            req_data = json.dumps({
+                "model": "nvidia/nemotron-3-nano-30b-a3b",
+                "messages": [
+                    {"role": "system", "content": system_instruction},
+                    {"role": "user", "content": prompt}
+                ],
+                "temperature": 0.2
+            }).encode("utf-8")
+
+            req = urllib.request.Request(
+                "https://integrate.api.nvidia.com/v1/chat/completions",
+                data=req_data,
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {nim_key}"
+                }
+            )
+            with urllib.request.urlopen(req, timeout=10) as response:
+                res = json.loads(response.read().decode("utf-8"))
+                return res["choices"][0]["message"]["content"].strip()
+        except Exception as e:
+            print(f"[WARNING] NIM API call failed: {e}")
+            return None
+
+    def format_regional_alert(self, incident: LeakIncident, eval_results: Dict[str, Any], language: str = "hi") -> str:
+        """
+        Generates a regional language alert (Hindi).
+        If NIM_API_KEY is available, uses NIM to translate.
+        Otherwise, uses a hardcoded Hindi template.
+        """
+        if language != "hi":
+            return ""
+
+        nim_key = os.environ.get("NIM_API_KEY")
+
+        english_alert = self.format_deterministic_alert(incident, eval_results)
+
+        if nim_key and self.use_llm_if_available:
+            try:
                 import urllib.request
+                translation_prompt = f"""Translate the following operational leak alert into highly accurate, professional Hindi.
+Preserve all technical terms, valve names, node names, numbers, and severity levels exactly.
+Only translate the explanatory text to natural Hindi suitable for field supervisors.
+
+ENGLISH ALERT:
+{english_alert}
+
+HINDI TRANSLATION:"""
+
+                system_instruction = (
+                    "You are a professional translator for municipal water grid operations. "
+                    "Translate English operational alerts into accurate, professional Hindi. "
+                    "Keep all technical identifiers (valve names, node IDs, percentages, severity codes) unchanged. "
+                    "Use formal Hindi appropriate for government field supervisors."
+                )
+
                 req_data = json.dumps({
-                    "model": "gpt-3.5-turbo",
+                    "model": "nvidia/nemotron-3-nano-30b-a3b",
                     "messages": [
                         {"role": "system", "content": system_instruction},
-                        {"role": "user", "content": prompt}
+                        {"role": "user", "content": translation_prompt}
                     ],
-                    "temperature": 0.2
+                    "temperature": 0.1
                 }).encode("utf-8")
-                
+
                 req = urllib.request.Request(
-                    "https://api.openai.com/v1/chat/completions",
+                    "https://integrate.api.nvidia.com/v1/chat/completions",
                     data=req_data,
                     headers={
                         "Content-Type": "application/json",
-                        "Authorization": f"Bearer {openai_key}"
+                        "Authorization": f"Bearer {nim_key}"
                     }
                 )
                 with urllib.request.urlopen(req, timeout=5) as response:
                     res = json.loads(response.read().decode("utf-8"))
                     return res["choices"][0]["message"]["content"].strip()
-            elif gemini_key:
-                import urllib.request
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={gemini_key}"
-                req_data = json.dumps({
-                    "contents": [{
-                        "parts": [{"text": f"{system_instruction}\n\n{prompt}"}]
-                    }],
-                    "generationConfig": {"temperature": 0.2}
-                }).encode("utf-8")
-                
-                req = urllib.request.Request(
-                    url,
-                    data=req_data,
-                    headers={"Content-Type": "application/json"}
-                )
-                with urllib.request.urlopen(req, timeout=5) as response:
-                    res = json.loads(response.read().decode("utf-8"))
-                    return res["candidates"][0]["content"]["parts"][0]["text"].strip()
-        except Exception as e:
-            # Fallback seamlessly on network/key/quota failure
-            return None
+            except Exception as e:
+                print(f"[WARNING] NIM Hindi translation failed: {e}")
+                # Fall through to hardcoded template
 
-        return None
+        # Hardcoded Hindi fallback template (transliterated for ASCII compatibility)
+        primary_node = eval_results['primary_candidate']
+        severity = eval_results['severity']
+        disruption = eval_results['disruption_pct']
+        first_action = eval_results['actions'][0] if eval_results['actions'] else "Kshetriya satyapan karein"
+
+        header = "=" * 60
+        hindi_alert = (
+            header + "\n"
+            + "[ALERT] JALRAKSHAK JAL RISAV CHETAWANI\n"
+            + header + "\n"
+            + "Paridrishya: " + incident.scenario_id + "\n"
+            + "Prathmik Node: " + primary_node + "\n"
+            + "Gambhirta: " + severity + "\n"
+            + "Network Vyavdhan: " + str(disruption) + "%\n"
+            + "Karwai: " + first_action + "\n"
+            + header
+        )
+        return hindi_alert
 
     def generate_alert(self, incident: LeakIncident) -> Dict[str, Any]:
         """
@@ -145,17 +204,20 @@ Format your response clearly with:
         """
         eval_results = OperationalRuleEngine.evaluate_incident(incident)
         deterministic_alert = self.format_deterministic_alert(incident, eval_results)
-        
+
         llm_briefing = None
         if self.use_llm_if_available:
             llm_briefing = self.format_llm_briefing(incident, eval_results)
 
         is_llm_used = llm_briefing is not None
 
+        regional_alert = self.format_regional_alert(incident, eval_results, language="hi")
+
         return {
             "incident": incident,
             "evaluation": eval_results,
             "alert_text": deterministic_alert,
+            "regional_alert": regional_alert,
             "llm_briefing": llm_briefing,
             "llm_used": is_llm_used,
         }

@@ -83,9 +83,9 @@ export default function App() {
       {/* Top Header */}
       <header className="dashboard-header">
         <div className="header-left">
-          <div className="logo-badge">💧 JAL TWIN</div>
+          <div className="logo-badge">💧 JalRakshak</div>
           <div>
-            <h1 className="header-title">Rural Water Network Digital Twin</h1>
+            <h1 className="header-title">Pipeline Monitoring and Leak Localisation</h1>
             <p className="header-subtitle">Leak Localization & Operational Dashboard (P5 Track)</p>
           </div>
         </div>

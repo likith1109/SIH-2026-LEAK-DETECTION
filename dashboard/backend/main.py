@@ -1,14 +1,14 @@
 """
-FastAPI Backend for P5 Digital Twin Dashboard
+FastAPI backend for the JalRakshak monitoring dashboard
 Provides REST/JSON endpoints to the React + Vite frontend.
 """
 
 from fastapi import FastAPI, Query, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-import adapter
+from . import adapter
 
 app = FastAPI(
-    title="Rural Water Leak Localization Digital Twin - P5 API",
+    title="JalRakshak: AI-Based Pipeline Monitoring and Leak Localisation",
     description="Backend API serving simulation telemetry, network topology, and demo-derived decision support.",
     version="1.0.0"
 )

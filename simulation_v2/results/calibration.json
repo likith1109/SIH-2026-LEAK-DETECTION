@@ -1,0 +1,15 @@
+{
+  "shared_threshold": 1.094822095075756,
+  "rule": "strict max positive standardized sensor pressure deficit > higher 99.5th percentile of calibration-normal frames",
+  "calibration_normal_scenarios": [
+    "calibration_normal_0",
+    "calibration_normal_1"
+  ],
+  "reference_training_normal_scenarios": [
+    "train_normal_0",
+    "train_normal_1",
+    "train_normal_2",
+    "train_normal_3"
+  ],
+  "selection": "GNN epoch by mean calibration leak cross entropy; test never selects model or threshold."
+}

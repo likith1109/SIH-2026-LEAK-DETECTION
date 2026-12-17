@@ -7,11 +7,13 @@ runs incident validation, rule evaluation, and alert generation.
 Usage:
   python3 -m agent.main
   python3 agent/main.py [optional_path_to_p3_json]
+  python3 -m agent.main --dry-run
 """
 
 import os
 import sys
 import json
+import argparse
 from typing import List, Dict, Any
 
 # Support both module execution and direct script execution
@@ -85,9 +87,9 @@ def load_p3_data(filepath: str) -> List[Dict[str, Any]]:
         return MOCK_P3_PAYLOAD
 
 
-def run_p4_agent_pipeline(p3_data: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def run_p4_agent_pipeline(p3_data: List[Dict[str, Any]], use_llm: bool = True) -> List[Dict[str, Any]]:
     """Runs the end-to-end P4 alert generation pipeline on a list of P3 incident dicts."""
-    formatter = AlertFormatter()
+    formatter = AlertFormatter(use_llm_if_available=use_llm)
     alert_outputs = []
 
     print("\n" + "=" * 60)
@@ -100,23 +102,54 @@ def run_p4_agent_pipeline(p3_data: List[Dict[str, Any]]) -> List[Dict[str, Any]]
         alert_outputs.append(alert_res)
 
         print(alert_res["alert_text"])
-        
+
+        if alert_res.get("regional_alert"):
+            print("\n" + "=" * 60)
+            print("  REGIONAL ALERT (HINDI)")
+            print("=" * 60)
+            print(alert_res["regional_alert"])
+
         if alert_res["llm_used"]:
-            print("\n🤖 LLM OPERATOR BRIEFING:")
+            print("\n[LLM] LLM OPERATOR BRIEFING:")
             print(alert_res["llm_briefing"])
             print("-" * 60)
         else:
-            print("\nℹ️  [LLM Status: Offline / No API Key provided - Standard Deterministic Alert Used]")
+            print("\n[INFO] [LLM Status: Offline / No API Key provided - Standard Deterministic Alert Used]")
             print("-" * 60)
+
+        # Save alert to file
+        output_dir = os.path.join(os.path.dirname(__file__), "output")
+        os.makedirs(output_dir, exist_ok=True)
+        output_file = os.path.join(output_dir, f"{incident.scenario_id}_alert.json")
+        
+        output_data = {
+            "scenario_id": incident.scenario_id,
+            "evaluation": alert_res["evaluation"],
+            "deterministic_alert": alert_res["alert_text"],
+            "regional_alert": alert_res.get("regional_alert", ""),
+            "llm_used": alert_res["llm_used"]
+        }
+        
+        with open(output_file, "w", encoding="utf-8") as f:
+            json.dump(output_data, f, indent=2, ensure_ascii=False)
+        
+        print(f"\n[SAVED] Alert saved to: {output_file}")
         print("\n")
 
     return alert_outputs
 
 
 def main():
-    target_file = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_P3_ARTIFACT
-    p3_data = load_p3_data(target_file)
-    run_p4_agent_pipeline(p3_data)
+    parser = argparse.ArgumentParser(description="JalRakshak P4 Agent - Leak Alert Generator")
+    parser.add_argument("p3_file", nargs="?", default=DEFAULT_P3_ARTIFACT,
+                        help="Path to P3 pipeline output JSON (optional)")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="Run pipeline without live LLM API calls (deterministic only)")
+    args = parser.parse_args()
+
+    p3_data = load_p3_data(args.p3_file)
+    use_llm = not args.dry_run
+    run_p4_agent_pipeline(p3_data, use_llm=use_llm)
 
 
 if __name__ == "__main__":

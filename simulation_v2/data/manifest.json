@@ -1,0 +1,112 @@
+{
+  "version": "isolated-v2",
+  "solver": "WNTRSimulator (not EPANET)",
+  "wntr": "1.5.0",
+  "python": "3.11.18",
+  "seed": 42,
+  "randomization": "None: deterministic bundled network and declared scenario parameters; NumPy seed fixed for future reproducibility.",
+  "interval": "start inclusive, end exclusive",
+  "input_sha256": "f1a874d1416409f4e5aec2196167cae519ec7205629194ae995e232d00df3723",
+  "scenarios": [
+    {
+      "scenario": "normal",
+      "nodes": 17,
+      "links": 23,
+      "timesteps": 289,
+      "leaks": [],
+      "validation": []
+    },
+    {
+      "scenario": "leak_1",
+      "nodes": 18,
+      "links": 24,
+      "timesteps": 289,
+      "leaks": [
+        {
+          "pipe": "P5",
+          "leak_node": "P5_leak_node",
+          "area": 0.003,
+          "start": 21600,
+          "end": 64800
+        }
+      ],
+      "validation": [
+        {
+          "node": "P5_leak_node",
+          "outside_max_abs": 0.0,
+          "active_min": 0.08867468083636577,
+          "active_max": 0.13444516075998367
+        }
+      ]
+    },
+    {
+      "scenario": "leak_2",
+      "nodes": 18,
+      "links": 24,
+      "timesteps": 289,
+      "leaks": [
+        {
+          "pipe": "P12",
+          "leak_node": "P12_leak_node",
+          "area": 0.006,
+          "start": 14400,
+          "end": 72000
+        }
+      ],
+      "validation": [
+        {
+          "node": "P12_leak_node",
+          "outside_max_abs": 0.0,
+          "active_min": 0.08815749072266435,
+          "active_max": 0.26370440723391847
+        }
+      ]
+    },
+    {
+      "scenario": "leak_3",
+      "nodes": 18,
+      "links": 24,
+      "timesteps": 289,
+      "leaks": [
+        {
+          "pipe": "P2",
+          "leak_node": "P2_leak_node",
+          "area": 0.009,
+          "start": 7200,
+          "end": 79200
+        }
+      ],
+      "validation": [
+        {
+          "node": "P2_leak_node",
+          "outside_max_abs": 0.0,
+          "active_min": 0.14286237888092918,
+          "active_max": 0.39565172882316846
+        }
+      ]
+    },
+    {
+      "scenario": "leak_4",
+      "nodes": 18,
+      "links": 24,
+      "timesteps": 289,
+      "leaks": [
+        {
+          "pipe": "P18",
+          "leak_node": "P18_leak_node",
+          "area": 0.003,
+          "start": 28800,
+          "end": 57600
+        }
+      ],
+      "validation": [
+        {
+          "node": "P18_leak_node",
+          "outside_max_abs": 0.0,
+          "active_min": 0.09899535578284523,
+          "active_max": 0.13454714625727773
+        }
+      ]
+    }
+  ]
+}
